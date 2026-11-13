@@ -1,49 +1,104 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
 import ThemeToggle from '../components/Themetoggle.jsx'
 import LanguageToggle from '../components/Languagetoggle.jsx'
 import { Button } from '../components/ui/Button'
-import { ShieldCheck, Check, X, UserPlus, AlertCircle } from 'lucide-react'
+import { ShieldCheck, Check, X, UserPlus, AlertCircle, GraduationCap, ArrowLeft } from 'lucide-react'
 
 export default function AdminPanel() {
   const { signOut } = useAuth()
-  const { t, formatSlot } = useLanguage()
-  const [pending, setPending] = useState([])
-  const [allSessions, setAllSessions] = useState([])
+  const { t } = useLanguage()
+  const navigate = useNavigate()
   const [admins, setAdmins] = useState([])
   const [mentorApps, setMentorApps] = useState([])
+  const [approvedMentors, setApprovedMentors] = useState([])
   const [newAdminEmail, setNewAdminEmail] = useState('')
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(true)
 
   const load = async () => {
-    const [{ data: sessions }, { data: adminList }, { data: applications }] = await Promise.all([
-      supabase
-        .from('sessions')
-        .select(
-          'id, status, created_at, availability_id, subjects(name), teacher:teacher_id(full_name, email), learner:learner_id(full_name, email), availability(start_time, end_time)'
-        )
-        .order('created_at', { ascending: false }),
-      supabase.from('admin_emails').select('email, added_at').order('added_at'),
+    const [{ data: applications }, { data: adminList }, { data: approvedList }] = await Promise.all([
       supabase.from('mentor_applications').select('*').order('created_at', { ascending: false }),
+      supabase.from('admin_emails').select('email, added_at').order('added_at'),
+      supabase.from('approved_mentors').select('*'),
     ])
-    setAllSessions(sessions || [])
-    setPending((sessions || []).filter((s) => s.status === 'pending'))
-    setAdmins(adminList || [])
     setMentorApps(applications || [])
+    setAdmins(adminList || [])
+    setApprovedMentors(approvedList || [])
     setLoading(false)
   }
 
   const decideApplication = async (app, decision) => {
-    await supabase.from('mentor_applications').update({ status: decision }).eq('id', app.id)
-    if (decision === 'accepted') {
-      await supabase.from('approved_mentors').insert({ email: app.email })
-      await supabase.from('profiles').update({ role: 'mentor' }).eq('email', app.email)
+    try {
+      const { error: appError } = await supabase
+        .from('mentor_applications')
+        .update({ status: decision })
+        .eq('id', app.id)
+      
+      if (appError) throw appError
+
+      if (decision === 'accepted') {
+        const assignedSubject = app.subject || 'General'
+
+        const { error: approvedError } = await supabase
+          .from('approved_mentors')
+          .upsert({ email: app.email, subject: assignedSubject }, { onConflict: 'email' })
+        
+        if (approvedError) console.warn('Warning inserting into approved_mentors:', approvedError.message)
+
+        const { data: updatedRows, error: profileError } = await supabase
+          .from('profiles')
+          .update({ role: 'mentor' })
+          .eq('email', app.email)
+          .select()
+        
+        if (profileError) console.warn('Warning updating profile role by email:', profileError.message)
+
+        if (updatedRows && updatedRows.length > 0) {
+          const teacherId = updatedRows[0].id
+
+          const { data: subjectData } = await supabase
+            .from('subjects')
+            .select('id')
+            .ilike('name', `%${assignedSubject}%`)
+            .maybeSingle()
+
+          if (subjectData) {
+            await supabase.from('teacher_subjects').upsert(
+              { teacher_id: teacherId, subject_id: subjectData.id, level: 'Beginner' },
+              { onConflict: 'teacher_id,subject_id' }
+            )
+          }
+        }
+      }
+
+      load()
+    } catch (err) {
+      console.error('Error deciding application:', err)
+      alert('Failed to process application: ' + err.message)
     }
-    load()
+  }
+
+  const removeApprovedMentor = async (email) => {
+    if (!confirm(`Are you sure you want to remove ${email} as an approved mentor? Their role will revert to student.`)) return
+
+    const cleanEmail = email.trim()
+
+    try {
+      const { error } = await supabase.rpc('remove_approved_mentor', {
+        target_email: cleanEmail
+      })
+
+      if (error) throw error
+
+      await load()
+    } catch (err) {
+      console.error('Error removing approved mentor:', err)
+      alert('Failed to remove mentor: ' + err.message)
+    }
   }
 
   useEffect(() => {
@@ -78,7 +133,14 @@ export default function AdminPanel() {
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-lg border-b border-border">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => navigate('/')}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-dark transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>{t('back')}</span>
+            </button>
             <Link to="/" className="flex items-center gap-2" aria-label="PeerUp">
               <img src="/logo.svg" alt="PeerUp Logo" className="h-16 w-auto object-contain" />
             </Link>
@@ -135,24 +197,24 @@ export default function AdminPanel() {
                   <div key={a.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <div className="space-y-1">
                       <p className="text-sm font-bold text-dark">
-                        {a.first_name || a.full_name} {a.last_name || ''} — <span className="text-muted-foreground font-normal">{a.email}</span> — <span className="text-muted-foreground font-normal">{a.phone}</span>
+                        {a.full_name} — <span className="text-muted-foreground font-normal">{a.email}</span> — <span className="text-muted-foreground font-normal">{a.phone}</span>
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {new Date(a.created_at).toLocaleString()}
                       </p>
-                      {a.education && (
+                      {a.education_detail && (
                         <p className="text-xs text-dark/80 pt-1">
-                          <span className="font-semibold">Образование:</span> {a.education}
+                          <span className="font-semibold">Образование:</span> {a.education_detail}
                         </p>
                       )}
-                      {a.subjects && a.subjects.length > 0 && (
+                      {a.subject && (
                         <p className="text-xs text-dark/80">
-                          <span className="font-semibold">Предмети:</span> {Array.isArray(a.subjects) ? a.subjects.join(', ') : a.subjects}
+                          <span className="font-semibold">Предмет:</span> {a.subject}
                         </p>
                       )}
-                      {a.achievements && (
-                        <p className="text-xs text-muted-foreground italic pt-1">
-                          &ldquo;{a.achievements}&rdquo;
+                      {a.weekly_availability && (
+                        <p className="text-xs text-dark/80">
+                          <span className="font-semibold">Достапност:</span> {a.weekly_availability}
                         </p>
                       )}
                     </div>
@@ -183,75 +245,38 @@ export default function AdminPanel() {
           )}
         </section>
 
-        {/* Pending Session Requests */}
+        {/* Approved Mentors Management Section */}
         <section className="mb-12">
-          <h2 className="text-2xl font-extrabold text-dark mb-6">
-            {t('pendingSessionRequests')}
+          <h2 className="text-2xl font-extrabold text-dark mb-4">
+            Approved Mentors
           </h2>
 
-          {loading ? (
-            <p className="text-sm text-muted-foreground">{t('loading')}</p>
-          ) : pending.length === 0 ? (
-            <div className="p-6 bg-card rounded-2xl border border-border text-sm text-muted-foreground">
-              {t('nothingPending')}
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {pending.map((s) => (
-                <div key={s.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex items-center justify-between flex-wrap gap-4">
-                  <div>
-                    <p className="text-sm font-bold text-dark">
-                      {s.subjects?.name} — <span className="font-normal text-muted-foreground">{s.learner?.full_name} ({s.learner?.email})</span> with <span className="font-normal text-muted-foreground">{s.teacher?.full_name} ({s.teacher?.email})</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {s.availability ? formatSlot(s.availability) : new Date(s.created_at).toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="default"
-                      onClick={() => setStatus(s, 'confirmed')}
-                      className="gap-1.5 text-xs font-bold"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      {t('accept')}
-                    </Button>
+          <div className="bg-card rounded-2xl p-6 border border-border shadow-soft max-w-xl">
+            {approvedMentors.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No approved mentors found.</p>
+            ) : (
+              <ul className="space-y-3 text-sm">
+                {approvedMentors.map((m) => (
+                  <li key={m.email} className="flex items-center justify-between text-dark font-medium bg-background/50 p-2.5 rounded-xl border border-border">
+                    <div className="flex items-center gap-2">
+                      <GraduationCap className="w-4 h-4 text-primary" />
+                      <div>
+                        <span>{m.email}</span>
+                        {m.subject && <span className="block text-xs text-muted-foreground">Subject: {m.subject}</span>}
+                      </div>
+                    </div>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setStatus(s, 'denied')}
-                      className="gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                      onClick={() => removeApprovedMentor(m.email)}
+                      className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-500/10 border-red-500/20 rounded-lg"
+                      title="Remove mentor"
                     >
-                      <X className="w-3.5 h-3.5" />
-                      {t('deny')}
+                      <X className="w-4 h-4" />
                     </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* All Sessions Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-extrabold text-dark mb-6">
-            {t('allSessions')}
-          </h2>
-          <div className="bg-card rounded-2xl p-5 border border-border shadow-soft divide-y divide-border">
-            {allSessions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('nothingYetBook')}</p>
-            ) : (
-              allSessions.map((s) => (
-                <div key={s.id} className="py-3 flex items-center justify-between text-sm">
-                  <span className="font-medium text-dark">
-                    {s.subjects?.name} — <span className="text-muted-foreground font-normal">{s.learner?.full_name} → {s.teacher?.full_name}</span>
-                  </span>
-                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
-                    {s.status}
-                  </span>
-                </div>
-              ))
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
         </section>

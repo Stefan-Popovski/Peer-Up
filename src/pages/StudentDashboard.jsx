@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
 import DashboardHeader from '../components/Dashboardheader.jsx'
 import MonthCalendar from '../components/Monthcalendar.jsx'
 import { Button } from '../components/ui/Button'
-import { AlertCircle, Calendar, CheckCircle2, Search, Clock } from 'lucide-react'
+import { AlertCircle, Calendar, ArrowLeft } from 'lucide-react'
 
 function toDateKey(iso) {
   const d = new Date(iso)
@@ -18,6 +19,7 @@ function toDateKey(iso) {
 export default function StudentDashboard() {
   const { user, profile } = useAuth()
   const { t, formatSlot, formatTime } = useLanguage()
+  const navigate = useNavigate()
   const [mentors, setMentors] = useState([])
   const [sessions, setSessions] = useState([])
   const [openRow, setOpenRow] = useState(null)
@@ -89,6 +91,16 @@ export default function StudentDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-dark transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>{t('back')}</span>
+        </button>
+      </div>
+
       <DashboardHeader roleLabel={t('roleStudent')} name={profile?.full_name} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">

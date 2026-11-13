@@ -9,7 +9,7 @@ import { Button } from '../components/ui/Button'
 import { ArrowLeft, AlertCircle } from 'lucide-react'
 
 export default function AuthPage() {
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
+  const [mode, setMode] = useState('signin')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,14 +35,25 @@ export default function AuthPage() {
         if (error) throw error
 
         const admin = await checkIsAdmin(email)
-        if (admin) {
-          navigate('/admin')
-          return
+        if (!admin) {
+          const { data: approvedData } = await supabase
+            .from('approved_mentors')
+            .select('email')
+            .eq('email', data.user.email)
+            .single()
+
+          if (approvedData) {
+            await supabase
+              .from('profiles')
+              .update({ role: 'mentor' })
+              .eq('id', data.user.id)
+          }
         }
-        const { data: prof } = await supabase.from('profiles').select('role').eq('id', data.user.id).single()
-        navigate(`/${prof?.role || 'student'}`)
+
+        navigate('/')
       }
     } catch (err) {
+      console.error('Auth error details:', err)
       setMsg({ type: 'error', text: err.message || 'Something went wrong.' })
     } finally {
       setBusy(false)

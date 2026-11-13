@@ -92,7 +92,7 @@ export function AuthProvider({ children }) {
       }
     }
 
-    return await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -102,6 +102,25 @@ export function AuthProvider({ children }) {
         },
       },
     })
+
+    if (error) return { data, error }
+
+    if (data?.user) {
+      const { error: profileError } = await supabase
+        .from('profiles')
+        .upsert({
+          id: data.user.id,
+          email: data.user.email,
+          full_name: fullName,
+          role: role || 'student',
+        }, { onConflict: 'id' })
+
+      if (profileError) {
+        console.warn('Could not insert profile record immediately:', profileError.message)
+      }
+    }
+
+    return { data, error }
   }
 
   const signIn = async ({ email, password }) => {

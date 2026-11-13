@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
 import DashboardHeader from '../components/Dashboardheader.jsx'
 import MonthCalendar from '../components/Monthcalendar.jsx'
 import { Button } from '../components/ui/Button'
-import { AlertCircle, Plus, Trash2, BookOpen, Calendar, Check, X } from 'lucide-react'
+import { AlertCircle, Plus, Trash2, Check, X, ArrowLeft } from 'lucide-react'
 
 function toDateKey(iso) {
   const d = new Date(iso)
@@ -18,11 +19,13 @@ function toDateKey(iso) {
 export default function MentorDashboard() {
   const { user, profile } = useAuth()
   const { t, formatSlot, formatTime } = useLanguage()
-  const [subjects, setSubjects] = useState([])
+  const navigate = useNavigate()
+  const [subjectName, setSubjectName] = useState('')
   const [subjectId, setSubjectId] = useState('')
   const [level, setLevel] = useState('Beginner')
   const [rate, setRate] = useState('')
   const [requests, setRequests] = useState([])
+  const [allSessions, setAllSessions] = useState([])
   const [slots, setSlots] = useState([])
   const [selectedDay, setSelectedDay] = useState(null)
   const [startTime, setStartTime] = useState('')
@@ -31,11 +34,13 @@ export default function MentorDashboard() {
   const [slotMsg, setSlotMsg] = useState(null)
 
   const load = async () => {
-    const [{ data: subs }, { data: reqs }, { data: avail }] = await Promise.all([
-      supabase.from('subjects').select('*').order('name'),
+    if (!user || !user.email) return
+
+    const [{ data: subs }, { data: reqs }, { data: avail }, { data: approvedMentor }] = await Promise.all([
+      supabase.from('subjects').select('id, name'),
       supabase
         .from('sessions')
-        .select('id, status, created_at, subjects(name), learner:learner_id(full_name), availability(start_time, end_time)')
+        .select('id, status, created_at, availability_id, subjects(name), teacher:teacher_id(full_name, email), learner:learner_id(full_name, email), availability(start_time, end_time)')
         .eq('teacher_id', user.id)
         .order('created_at', { ascending: false }),
       supabase
@@ -44,16 +49,39 @@ export default function MentorDashboard() {
         .eq('teacher_id', user.id)
         .gte('start_time', new Date().toISOString())
         .order('start_time'),
+      supabase
+        .from('approved_mentors')
+        .select('subject')
+        .ilike('email', user.email)
+        .maybeSingle(),
     ])
-    setSubjects(subs || [])
+
     setRequests(reqs || [])
+    setAllSessions(reqs || [])
     setSlots(avail || [])
-    if (subs && subs.length > 0 && !subjectId) setSubjectId(subs[0].id)
+
+    if (approvedMentor?.subject) {
+      const assignedSubName = approvedMentor.subject.trim()
+      setSubjectName(assignedSubName)
+
+      const matchedSubject = subs?.find(
+        (s) => s.name.toLowerCase() === assignedSubName.toLowerCase()
+      )
+
+      if (matchedSubject) {
+        setSubjectId(matchedSubject.id)
+      } else {
+        setSubjectId('')
+      }
+    } else {
+      setSubjectName('Not assigned')
+      setSubjectId('')
+    }
   }
 
   useEffect(() => {
     if (user) load()
-  }, [user])
+  }, [user, profile])
 
   const markedDays = useMemo(() => {
     const marks = {}
@@ -70,22 +98,37 @@ export default function MentorDashboard() {
     [slots, selectedDay]
   )
 
-  const listSubject = async (e) => {
+  const updateDetails = async (e) => {
     e.preventDefault()
     setMsg(null)
-    if (!subjectId) {
-      setMsg({ type: 'error', text: 'Pick a subject.' })
+
+    if (!subjectName || subjectName === 'Not assigned') {
+      setMsg({ type: 'error', text: 'No subject assigned to this mentor account.' })
       return
     }
+
     try {
+      let currentSubjectId = subjectId
+
+      if (!currentSubjectId) {
+        const { data: newSub, error: createSubError } = await supabase
+          .from('subjects')
+          .insert({ name: subjectName })
+          .select('id')
+          .single()
+
+        if (createSubError) throw createSubError
+        currentSubjectId = newSub.id
+        setSubjectId(currentSubjectId)
+      }
+
       const { error } = await supabase.from('teacher_subjects').upsert(
-        { teacher_id: user.id, subject_id: subjectId, level, hourly_rate: rate ? Number(rate) : null },
+        { teacher_id: user.id, subject_id: currentSubjectId, level, hourly_rate: rate ? Number(rate) : null },
         { onConflict: 'teacher_id,subject_id' }
       )
+
       if (error) throw error
-      const subjectName = subjects.find((s) => s.id === subjectId)?.name
-      setMsg({ type: 'ok', text: `Listed ${subjectName}.` })
-      setRate('')
+      setMsg({ type: 'ok', text: `Saved details for ${subjectName}.` })
       load()
     } catch (err) {
       setMsg({ type: 'error', text: err.message })
@@ -129,36 +172,36 @@ export default function MentorDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-4">
+        <button
+          onClick={() => navigate(-1)}
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-dark transition-colors cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>{t('back')}</span>
+        </button>
+      </div>
+
       <DashboardHeader roleLabel={t('roleMentor')} name={profile?.full_name} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
 
-        {/* Teach Something Form */}
+        {/* Hold a Lesson Form */}
         <section className="mb-12">
           <h1 className="text-2xl md:text-3xl font-extrabold text-dark mb-6">
-            {t('teachSomething')}
+            {t('Update your profile') || 'Hold a lesson'}
           </h1>
 
           <div className="bg-card rounded-2xl p-6 border border-border shadow-soft max-w-xl">
-            <form onSubmit={listSubject} className="space-y-4">
+            <form onSubmit={updateDetails} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-dark mb-1">
                     {t('subject')}
                   </label>
-                  <select
-                    value={subjectId}
-                    onChange={(e) => setSubjectId(e.target.value)}
-                    required
-                    className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-dark focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all cursor-pointer"
-                  >
-                    {subjects.length === 0 && <option value="">—</option>}
-                    {subjects.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="w-full rounded-xl border border-input bg-muted/40 px-4 py-2.5 text-sm font-bold text-dark flex items-center">
+                    {subjectName || 'Loading subject...'}
+                  </div>
                 </div>
 
                 <div>
@@ -193,7 +236,7 @@ export default function MentorDashboard() {
 
               <Button type="submit" variant="default" size="sm" className="font-bold gap-1.5">
                 <Plus className="w-4 h-4" />
-                {t('listSubject')}
+                {t('Save Changes') || 'Save changes'}
               </Button>
             </form>
 
@@ -302,55 +345,72 @@ export default function MentorDashboard() {
           </div>
         </section>
 
-        {/* Requests Section */}
-        <section>
+        {/* Pending Booking Requests Section */}
+        <section className="mb-12">
           <h2 className="text-2xl font-extrabold text-dark mb-6">
-            Booking Requests
+            {t('pendingSessionRequests') || 'Booking Requests'}
           </h2>
           <div className="space-y-3">
-            {requests.length === 0 ? (
+            {requests.filter((r) => r.status === 'pending').length === 0 ? (
               <div className="p-6 bg-card rounded-2xl border border-border text-sm text-muted-foreground">
-                No session requests yet.
+                {t('nothingPending') || 'No pending booking requests.'}
               </div>
             ) : (
-              requests.map((r) => (
-                <div key={r.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex items-center justify-between flex-wrap gap-3">
-                  <div>
-                    <p className="text-sm font-bold text-dark">
-                      {r.subjects?.name} — <span className="font-normal text-muted-foreground">Student: {r.learner?.full_name}</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {r.availability ? formatSlot(r.availability) : new Date(r.created_at).toLocaleDateString()}
-                    </p>
+              requests
+                .filter((r) => r.status === 'pending')
+                .map((r) => (
+                  <div key={r.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex items-center justify-between flex-wrap gap-3">
+                    <div>
+                      <p className="text-sm font-bold text-dark">
+                        {r.subjects?.name} — <span className="font-normal text-muted-foreground">Student: {r.learner?.full_name} ({r.learner?.email})</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {r.availability ? formatSlot(r.availability) : new Date(r.created_at).toLocaleString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="default"
+                        onClick={() => decideRequest(r, 'confirmed')}
+                        className="gap-1.5 text-xs font-bold"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        {t('accept') || 'Confirm'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => decideRequest(r, 'denied')}
+                        className="gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        {t('deny') || 'Deny'}
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    {r.status === 'pending' ? (
-                      <>
-                        <Button
-                          size="sm"
-                          variant="default"
-                          onClick={() => decideRequest(r, 'confirmed')}
-                          className="gap-1.5 text-xs font-bold"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          Confirm
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => decideRequest(r, 'denied')}
-                          className="gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                          Deny
-                        </Button>
-                      </>
-                    ) : (
-                      <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
-                        {r.status}
-                      </span>
-                    )}
-                  </div>
+                ))
+            )}
+          </div>
+        </section>
+
+        {/* All Sessions Section */}
+        <section>
+          <h2 className="text-2xl font-extrabold text-dark mb-6">
+            {t('allSessions')}
+          </h2>
+          <div className="bg-card rounded-2xl p-5 border border-border shadow-soft divide-y divide-border">
+            {allSessions.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('nothingYetBook')}</p>
+            ) : (
+              allSessions.map((s) => (
+                <div key={s.id} className="py-3 flex items-center justify-between text-sm">
+                  <span className="font-medium text-dark">
+                    {s.subjects?.name} — <span className="text-muted-foreground font-normal">{s.learner?.full_name} → {s.teacher?.full_name}</span>
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
+                    {s.status}
+                  </span>
                 </div>
               ))
             )}

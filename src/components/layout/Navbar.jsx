@@ -1,17 +1,20 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import LanguageToggle from '../LanguageToggle'
-import ThemeToggle from '../Themetoggle'
+import ThemeToggle from '../ThemeToggle'
 import { useLanguage } from '../../context/LanguageContext'
+import { useAuth } from '../../context/AuthContext'
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
   const { t } = useLanguage()
+  const { user, signOut } = useAuth()
 
   const navLinks = [
     { to: '/kako-raboti', labelKey: 'navHowItWorks' },
@@ -31,6 +34,15 @@ export function Navbar() {
   useEffect(() => {
     setMobileOpen(false)
   }, [location.pathname])
+
+  const handleSignOut = async () => {
+    try {
+      await signOut()
+      navigate('/')
+    } catch (err) {
+      console.error('Error signing out:', err)
+    }
+  }
 
   return (
     <nav
@@ -79,15 +91,26 @@ export function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             <ThemeToggle />
             <LanguageToggle />
-            <Link to="/auth">
+            {user ? (
               <Button
                 variant="ghost"
                 size="sm"
-                className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-5"
+                onClick={handleSignOut}
+                className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-5 cursor-pointer"
               >
-                {t('navSignIn')}
+                {t('signOut') || 'Sign out'}
               </Button>
-            </Link>
+            ) : (
+              <Link to="/auth">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-5"
+                >
+                  {t('navSignIn')}
+                </Button>
+              </Link>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -130,11 +153,21 @@ export function Navbar() {
                 <ThemeToggle />
                 <LanguageToggle />
               </div>
-              <Link to="/auth" className="w-full">
-                <Button variant="ghost" className="w-full justify-center border border-border rounded-full">
-                  {t('navSignIn')}
+              {user ? (
+                <Button
+                  variant="ghost"
+                  onClick={handleSignOut}
+                  className="w-full justify-center border border-border rounded-full cursor-pointer"
+                >
+                  {t('signOut') || 'Sign out'}
                 </Button>
-              </Link>
+              ) : (
+                <Link to="/auth" className="w-full">
+                  <Button variant="ghost" className="w-full justify-center border border-border rounded-full">
+                    {t('navSignIn')}
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
         </div>

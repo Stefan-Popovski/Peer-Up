@@ -1,9 +1,22 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, DollarSign, Calendar, Award, Send, CheckCircle2, AlertCircle, ChevronDown, Info } from 'lucide-react'
+import { ArrowLeft, Award, Send, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../context/LanguageContext'
+import emailjs from '@emailjs/browser'
+
+const SUBJECT_ENGLISH_MAP = {
+  'Математика': 'Mathematics',
+  'Физика': 'Physics',
+  'Хемија': 'Chemistry',
+  'Биологија': 'Biology',
+  'Англиски': 'English',
+  'Германски': 'German',
+  'Програмирање': 'Programming',
+  'Историја': 'History',
+  'Останато': 'Other',
+}
 
 export function BecomeMentorPage() {
   const { language } = useLanguage()
@@ -35,17 +48,16 @@ export function BecomeMentorPage() {
   const [success, setSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Subject options always stored in Macedonian (DB values), displayed in active language
   const SUBJECT_OPTIONS = useMemo(() => [
-    { value: 'Математика',   label: isMk ? 'Математика'   : 'Mathematics'     },
-    { value: 'Физика',       label: isMk ? 'Физика'       : 'Physics'         },
-    { value: 'Хемија',       label: isMk ? 'Хемија'       : 'Chemistry'       },
-    { value: 'Биологија',    label: isMk ? 'Биологија'    : 'Biology'         },
-    { value: 'Англиски',     label: isMk ? 'Англиски'     : 'English'         },
-    { value: 'Германски',    label: isMk ? 'Германски'    : 'German'          },
-    { value: 'Програмирање', label: isMk ? 'Програмирање' : 'Programming'     },
-    { value: 'Историја',     label: isMk ? 'Историја'     : 'History'         },
-    { value: 'Останато',     label: isMk ? 'Останато'     : 'Other'           },
+    { value: 'Математика',    label: isMk ? 'Математика'    : 'Mathematics'    },
+    { value: 'Физика',       label: isMk ? 'Физика'        : 'Physics'        },
+    { value: 'Хемија',       label: isMk ? 'Хемија'        : 'Chemistry'      },
+    { value: 'Биологија',    label: isMk ? 'Биологија'     : 'Biology'        },
+    { value: 'Англиски',     label: isMk ? 'Англиски'      : 'English'        },
+    { value: 'Германски',    label: isMk ? 'Германски'     : 'German'         },
+    { value: 'Програмирање', label: isMk ? 'Програмирање'  : 'Programming'    },
+    { value: 'Историја',     label: isMk ? 'Историја'      : 'History'        },
+    { value: 'Останато',     label: isMk ? 'Останато'      : 'Other'          },
   ], [isMk])
 
   const toggleSubject = (value) => {
@@ -82,27 +94,24 @@ export function BecomeMentorPage() {
       return
     }
 
-    const finalSubjects = selectedSubjects.map((s) =>
-      s === 'Останато' && otherSubjectVal ? `Останато (${otherSubjectVal})` : s
-    )
+    const finalSubjects = selectedSubjects.map((s) => {
+      const englishName = SUBJECT_ENGLISH_MAP[s] || s
+      return s === 'Останато' && otherSubjectVal ? `Other (${otherSubjectVal})` : englishName
+    })
 
-    const payload = {
-      firstName:    formData.get('firstName')?.toString().trim(),
-      lastName:     formData.get('lastName')?.toString().trim(),
-      birthDate:    formData.get('birthDate')?.toString().trim(),
-      email:        formData.get('email')?.toString().trim(),
-      phone:        formData.get('phone')?.toString().trim(),
-      education:    formData.get('education')?.toString().trim(),
-      achievements: formData.get('achievements')?.toString().trim(),
-      motivation:   formData.get('motivation')?.toString().trim() || '',
-      availability: formData.get('availability')?.toString().trim(),
-      subjects:     finalSubjects,
-    }
+    const firstName = formData.get('firstName')?.toString().trim() || ''
+    const lastName = formData.get('lastName')?.toString().trim() || ''
+    const birthDate = formData.get('birthDate')?.toString().trim() || ''
+    const email = formData.get('email')?.toString().trim() || ''
+    const phone = formData.get('phone')?.toString().trim() || ''
+    const education = formData.get('education')?.toString().trim() || ''
+    const achievements = formData.get('achievements')?.toString().trim() || ''
+    const motivation = formData.get('motivation')?.toString().trim() || ''
+    const availability = formData.get('availability')?.toString().trim() || ''
 
     if (
-      !payload.firstName || !payload.lastName || !payload.birthDate ||
-      !payload.email || !payload.phone || !payload.education ||
-      !payload.achievements || !payload.availability
+      !firstName || !lastName || !birthDate ||
+      !email || !phone || !education || !availability
     ) {
       setErrorMsg(
         isMk
@@ -118,30 +127,28 @@ export function BecomeMentorPage() {
     try {
       if (supabase) {
         await supabase.from('mentor_applications').insert({
-          first_name:   payload.firstName,
-          last_name:    payload.lastName,
-          birth_date:   payload.birthDate,
-          email:        payload.email,
-          phone:        payload.phone,
-          education:    payload.education,
-          achievements: payload.achievements,
-          motivation:   payload.motivation || null,
-          availability: payload.availability,
-          subjects:     payload.subjects,
+          full_name: `${firstName} ${lastName}`,
+          email: email,
+          phone: phone,
+          subject: finalSubjects.join(', '),
+          weekly_availability: availability,
+          education_detail: education,
+          status: 'pending',
         })
       }
     } catch (err) {
-      console.warn('Backend warning:', err)
-    } finally {
-      setTimeout(() => {
-        setSubmitting(false)
-        setSuccess(true)
-        form.reset()
-        setSelectedSubjects([])
-        setOtherSubject('')
-        setFields({ firstName: '', lastName: '', birthDate: '', email: '', phone: '', education: '', achievements: '', motivation: '', availability: '' })
-      }, 500)
+      console.error('Submission error:', err)
+      setErrorMsg(isMk ? 'Грешка при испраќање. Обидете се повторно.' : 'Failed to send. Please try again.')
+      setSubmitting(false)
+      return
     }
+
+    setSubmitting(false)
+    setSuccess(true)
+    form.reset()
+    setSelectedSubjects([])
+    setOtherSubject('')
+    setFields({ firstName: '', lastName: '', birthDate: '', email: '', phone: '', education: '', achievements: '', motivation: '', availability: '' })
   }
 
   return (
@@ -274,20 +281,9 @@ export function BecomeMentorPage() {
                     {/* Date of Birth & Phone */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <div className="flex items-center gap-1.5">
-                          <label htmlFor="birthDate" className="block text-xs font-semibold text-dark">
-                            {isMk ? 'Датум на раѓање' : 'Date of birth'} <span className="text-red-500">*</span>
-                          </label>
-                          <div className="relative group inline-flex items-center">
-                            <Info className="w-3.5 h-3.5 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
-                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-64 p-2.5 bg-slate-900 text-slate-100 text-xs rounded-xl shadow-xl border border-slate-700/50 z-30 text-center leading-relaxed pointer-events-none">
-                              {isMk
-                                ? 'Потребен ни е Вашиот датум на раѓање бидејќи мора да имате најмалку 16 години за да можете да потпишете договор за менторство со нас.'
-                                : 'We need your date of birth because you must be at least 16 years old to sign a mentorship agreement with us.'}
-                              <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900" />
-                            </div>
-                          </div>
-                        </div>
+                        <label htmlFor="birthDate" className="block text-xs font-semibold text-dark">
+                          {isMk ? 'Датум на раѓање' : 'Date of birth'} <span className="text-red-500">*</span>
+                        </label>
                         <input
                           id="birthDate"
                           name="birthDate"
@@ -339,9 +335,7 @@ export function BecomeMentorPage() {
                     {/* Education */}
                     <div className="space-y-1.5">
                       <label htmlFor="education" className="block text-xs font-semibold text-dark">
-                        {isMk
-                          ? 'Образование и факултет/училиште'
-                          : 'Education & faculty / school'}{' '}
+                        {isMk ? 'Образование и факултет/училиште' : 'Education & faculty / school'}{' '}
                         <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -364,9 +358,7 @@ export function BecomeMentorPage() {
                     {/* Subjects Checklist */}
                     <div className="space-y-2.5">
                       <label className="block text-xs font-semibold text-dark">
-                        {isMk
-                          ? 'Предмети што сакате да ги предавате'
-                          : 'Subjects you would like to teach'}{' '}
+                        {isMk ? 'Предмети што сакате да ги предавате' : 'Subjects you would like to teach'}{' '}
                         <span className="text-red-500">*</span>
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -423,9 +415,7 @@ export function BecomeMentorPage() {
                     {/* Achievements */}
                     <div className="space-y-1.5">
                       <label htmlFor="achievements" className="block text-xs font-semibold text-dark">
-                        {isMk
-                          ? 'Достигнувања, натпревари и искуство'
-                          : 'Achievements, competitions & experience'}{' '}
+                        {isMk ? 'Достигнувања, натпревари и искуство' : 'Achievements, competitions & experience'}
                       </label>
                       <textarea
                         id="achievements"
@@ -466,34 +456,34 @@ export function BecomeMentorPage() {
 
                     {/* Availability */}
                     <div className="space-y-1.5">
-                      <label htmlFor="availability" className="block text-xs font-semibold text-dark">
+                    <label htmlFor="availability" className="block text-xs font-semibold text-dark">
                         {isMk ? 'Неделна достапност' : 'Weekly availability'}{' '}
                         <span className="text-red-500">*</span>
-                      </label>
-                      <div className="relative">
+                    </label>
+                    <div className="relative">
                         <select
-                          id="availability"
-                          name="availability"
-                          required
-                          value={fields.availability}
-                          onChange={(e) => setField('availability', e.target.value)}
-                          className="w-full appearance-none rounded-xl border border-input bg-background px-4 py-3 pr-10 text-sm text-dark focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all cursor-pointer"
+                        id="availability"
+                        name="availability"
+                        required
+                        value={fields.availability}
+                        onChange={(e) => setField('availability', e.target.value)}
+                        className="w-full appearance-none rounded-xl border border-input bg-background px-4 py-3 pr-10 text-sm text-dark focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all cursor-pointer"
                         >
-                          <option value="" disabled className="text-muted-foreground bg-card">
+                        <option value="" disabled className="text-muted-foreground bg-card">
                             {isMk ? 'Изберете неделна достапност' : 'Select weekly availability'}
-                          </option>
-                          <option value="од 3 до 5 часа неделно" className="bg-card text-dark">
+                        </option>
+                        <option value="3-5 hours weekly" className="bg-card text-dark">
                             {isMk ? 'од 3 до 5 часа неделно' : 'from 3 to 5 hours weekly'}
-                          </option>
-                          <option value="од 6 до 10 часа неделно" className="bg-card text-dark">
+                        </option>
+                        <option value="6-10 hours weekly" className="bg-card text-dark">
                             {isMk ? 'од 6 до 10 часа неделно' : 'from 6 to 10 hours weekly'}
-                          </option>
-                          <option value="10+ часа неделно" className="bg-card text-dark">
+                        </option>
+                        <option value="10+ hours weekly" className="bg-card text-dark">
                             {isMk ? '10+ часа неделно' : '10+ hours weekly'}
-                          </option>
+                        </option>
                         </select>
                         <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      </div>
+                    </div>
                     </div>
 
                     {/* Submit Button */}

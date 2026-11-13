@@ -17,11 +17,16 @@ import {
   Code,
   BookOpen,
   Star,
+  LayoutDashboard,
+  ShieldCheck,
+  UserCheck,
+  Search,
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { MentorCard } from '../components/mentor/MentorCard'
 import { BookingModal } from '../components/mentor/BookingModal'
 import { useLanguage } from '../context/LanguageContext'
+import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
 
 function TimelineStepItem({ step, index, isMobile = false }) {
@@ -113,16 +118,49 @@ function TimelineStepItem({ step, index, isMobile = false }) {
 export function HomePage() {
   const navigate = useNavigate()
   const { t, language } = useLanguage()
+  const { user } = useAuth()
   const isMk = language !== 'en'
 
-  const [selectedSubject, setSelectedSubject] = useState('Сите')
+  const [userRole, setUserRole] = useState(null)
+  const [selectedSubject, setSelectedSubject] = useState('All')
   const [selectedPrice, setSelectedPrice] = useState('all')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [bookingMentor, setBookingMentor] = useState(null)
   const [openFaqIndex, setOpenFaqIndex] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [supabaseMentors, setSupabaseMentors] = useState([])
   const [loadingMentors, setLoadingMentors] = useState(true)
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function fetchUserRole() {
+      if (!user) {
+        if (isMounted) setUserRole(null)
+        return
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', user.id)
+          .maybeSingle()
+
+        if (!error && data && isMounted) {
+          setUserRole(data.role)
+        }
+      } catch (err) {
+        console.warn('Could not fetch role:', err)
+      }
+    }
+
+    fetchUserRole()
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   useEffect(() => {
     let isMounted = true
@@ -131,48 +169,40 @@ export function HomePage() {
       setLoadingMentors(true)
       try {
         if (supabase) {
-          const { data: tsData, error: tsError } = await supabase
-            .from('teacher_subjects')
-            .select('id, level, hourly_rate, teacher_id, subject_id, profiles(full_name, bio, avatar_url), subjects(name)')
-            .limit(20)
+          const { data: approvedData, error: approvedError } = await supabase
+            .from('approved_mentors')
+            .select('email, subject')
 
-          if (!tsError && tsData && tsData.length > 0) {
-            const mapped = tsData.map((ts) => ({
-              id: ts.id,
-              name: ts.profiles?.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
-              bio: ts.profiles?.bio || '',
-              avatar: ts.profiles?.avatar_url || '',
-              subjects: ts.subjects?.name ? [ts.subjects.name] : [],
-              level: ts.level || 'Средно',
-              price: ts.hourly_rate || 10,
-              rating: 5.0,
-              reviews: 12,
-              available: true,
-            }))
-            if (isMounted) setSupabaseMentors(mapped)
-          } else {
-            const { data: profData } = await supabase
+          if (!approvedError && approvedData && approvedData.length > 0) {
+            const emails = approvedData.map(m => m.email)
+            const { data: profilesData } = await supabase
               .from('profiles')
               .select('*')
-              .eq('role', 'mentor')
+              .in('email', emails)
 
-            if (profData && profData.length > 0) {
-              const mapped = profData.map((p) => ({
-                id: p.id,
-                name: p.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
-                bio: p.bio || '',
-                avatar: p.avatar_url || '',
-                subjects: p.subjects || [],
-                level: p.level || 'Средно',
-                price: p.hourly_rate || 10,
+            const profileMap = new Map()
+            if (profilesData) {
+              profilesData.forEach(p => profileMap.set(p.email, p))
+            }
+
+            const mapped = approvedData.map((am, index) => {
+              const profile = profileMap.get(am.email) || {}
+              return {
+                id: profile.id || index,
+                name: profile.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
+                bio: profile.bio || '',
+                avatar: profile.avatar_url || '',
+                subjects: am.subject ? [am.subject] : [],
+                level: profile.level || 'Secondary',
+                price: profile.hourly_rate || 10,
                 rating: 5.0,
                 reviews: 12,
                 available: true,
-              }))
-              if (isMounted) setSupabaseMentors(mapped)
-            } else {
-              if (isMounted) setSupabaseMentors([])
-            }
+              }
+            })
+            if (isMounted) setSupabaseMentors(mapped)
+          } else {
+            if (isMounted) setSupabaseMentors([])
           }
         } else {
           if (isMounted) setSupabaseMentors([])
@@ -192,26 +222,26 @@ export function HomePage() {
   }, [isMk])
 
   const SUBJECT_LIST = [
-    t('homeMentorsPriceAll'),
-    'Математика',
-    'Физика',
-    'Хемија',
-    'Биологија',
-    'Англиски',
-    'Германски',
-    'Програмирање',
-    'Историја',
+    'All',
+    'Math',
+    'Physics',
+    'Chemistry',
+    'Biology',
+    'English',
+    'German',
+    'Programming',
+    'History',
   ]
 
   const SUBJECT_CARDS = [
-    { key: 'math', name: 'Математика', icon: Calculator, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'physics', name: 'Физика', icon: Atom, color: 'bg-accent/20 text-dark border border-accent/30' },
-    { key: 'chemistry', name: 'Хемија', icon: FlaskConical, color: 'bg-green/15 text-green border border-green/30' },
-    { key: 'biology', name: 'Биологија', icon: Dna, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'english', name: 'Англиски', icon: Globe, color: 'bg-accent/20 text-dark border border-accent/30' },
-    { key: 'german', name: 'Германски', icon: Languages, color: 'bg-green/15 text-green border border-green/30' },
-    { key: 'programming', name: 'Програмирање', icon: Code, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'history', name: 'Историја', icon: BookOpen, color: 'bg-dark/10 text-dark border border-dark/20' },
+    { key: 'math', name: 'Math', icon: Calculator, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'physics', name: 'Physics', icon: Atom, color: 'bg-accent/20 text-dark border border-accent/30' },
+    { key: 'chemistry', name: 'Chemistry', icon: FlaskConical, color: 'bg-green/15 text-green border border-green/30' },
+    { key: 'biology', name: 'Biology', icon: Dna, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'english', name: 'English', icon: Globe, color: 'bg-accent/20 text-dark border border-accent/30' },
+    { key: 'german', name: 'German', icon: Languages, color: 'bg-green/15 text-green border border-green/30' },
+    { key: 'programming', name: 'Programming', icon: Code, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'history', name: 'History', icon: BookOpen, color: 'bg-dark/10 text-dark border border-dark/20' },
   ]
 
   const HOW_STEPS = [
@@ -299,9 +329,33 @@ export function HomePage() {
   ]
 
   const homeMentors = supabaseMentors.filter((m) => {
-    if (selectedSubject !== 'Сите' && selectedSubject !== 'All' && !m.subjects.some((s) => s.toLowerCase().includes(selectedSubject.toLowerCase()))) {
-      return false
+    const cleanQuery = searchQuery.toLowerCase().replace(/\s+/g, '')
+    if (cleanQuery) {
+      const cleanName = (m.name || '').toLowerCase().replace(/\s+/g, '')
+      const matchesName = cleanName.includes(cleanQuery)
+
+      const matchesSubjectSearch = (m.subjects || []).some((s) => {
+        const cleanSubj = String(s).toLowerCase().replace(/\s+/g, '')
+        return cleanSubj.includes(cleanQuery)
+      })
+
+      if (!matchesName && !matchesSubjectSearch) {
+        return false
+      }
     }
+
+    const isAllSubjects = selectedSubject === 'All'
+
+    if (!isAllSubjects) {
+      const matchesSelectedSubject = (m.subjects || []).some((s) => 
+        s.toLowerCase().trim() === selectedSubject.toLowerCase().trim()
+      )
+
+      if (!matchesSelectedSubject) {
+        return false
+      }
+    }
+
     if (onlyAvailable && !m.available) return false
     if (selectedPrice === 'low' && m.price > 9) return false
     if (selectedPrice === 'mid' && (m.price < 10 || m.price > 12)) return false
@@ -348,7 +402,7 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Right Col: Mentor Card Preview */}
+            {/* Right Col */}
             <div className="flex-1 relative animate-fade-in-up w-full max-w-md lg:max-w-none">
               <div className="relative max-w-md mx-auto">
                 <div className="bg-card rounded-3xl p-6 sm:p-8 relative z-10 border border-border shadow-none">
@@ -397,26 +451,52 @@ export function HomePage() {
                     </Link>
                   </div>
                 </div>
+
+                {user && userRole && (
+                  <div className="mt-4 w-full">
+                    {userRole === 'admin' && (
+                      <Link to="/admin" className="block w-full">
+                        <Button variant="default" size="lg" className="w-full font-bold shadow-md gap-2">
+                          <ShieldCheck className="w-5 h-5" />
+                          {isMk ? 'Админ Панел' : 'Admin Panel'}
+                        </Button>
+                      </Link>
+                    )}
+
+                    {userRole === 'mentor' && (
+                      <Link to="/mentor" className="block w-full">
+                        <Button variant="default" size="lg" className="w-full font-bold shadow-md gap-2">
+                          <UserCheck className="w-5 h-5" />
+                          {isMk ? 'Ментор Дашборд' : 'Mentor Dashboard'}
+                        </Button>
+                      </Link>
+                    )}
+
+                    {userRole === 'student' && (
+                      <Link to="/student" className="block w-full">
+                        <Button variant="default" size="lg" className="w-full font-bold shadow-md gap-2">
+                          <LayoutDashboard className="w-5 h-5" />
+                          {isMk ? 'Студентски Дашборд' : 'Student Dashboard'}
+                        </Button>
+                      </Link>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-
       {/* 4. HOW IT WORKS PREVIEW */}
       <section className="py-20 container mx-auto px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          {/* Section Header */}
           <h2 className="text-3xl md:text-5xl font-extrabold text-dark mb-14 text-left">
             {t('homeHowItWorksTitle')}
           </h2>
 
-          {/* Desktop Timeline Layout */}
           <div className="hidden md:block relative my-12">
-            {/* Connecting Horizontal Line */}
             <div className="absolute top-6 left-[12.5%] right-[12.5%] h-0.5 bg-primary/40 -translate-y-1/2 z-0" />
-
             <div className="grid grid-cols-4 gap-4 relative z-10">
               {HOW_STEPS.map((step, idx) => (
                 <TimelineStepItem key={step.step} step={step} index={idx} isMobile={false} />
@@ -424,14 +504,12 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Mobile Timeline Layout */}
           <div className="block md:hidden relative pl-6 border-l-2 border-primary/40 space-y-8 my-10 ml-4">
             {HOW_STEPS.map((step, idx) => (
               <TimelineStepItem key={step.step} step={step} index={idx} isMobile={true} />
             ))}
           </div>
 
-          {/* Button */}
           <div className="text-center mt-14">
             <Link to="/kako-raboti" className="inline-flex w-full max-w-full sm:w-auto">
               <Button
@@ -465,7 +543,11 @@ export function HomePage() {
               return (
                 <button
                   key={item.key}
-                  onClick={() => navigate(`/mentori?subject=${encodeURIComponent(item.name)}`)}
+                  onClick={() => {
+                    setSelectedSubject(item.name)
+                    const el = document.getElementById('mentors-directory')
+                    if (el) el.scrollIntoView({ behavior: 'smooth' })
+                  }}
                   className="bg-card rounded-2xl p-5 sm:p-6 shadow-soft hover:shadow-hover border border-border transition-all duration-300 hover:-translate-y-1 text-left cursor-pointer group"
                 >
                   <div className={`w-12 h-12 rounded-xl ${item.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
@@ -481,8 +563,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. MENTORS DIRECTORY PREVIEW (FETCHED FROM BACKEND SUPABASE) */}
-      <section className="py-20 container mx-auto px-4 sm:px-6">
+      {/* 6. MENTORS DIRECTORY PREVIEW */}
+      <section id="mentors-directory" className="py-20 container mx-auto px-4 sm:px-6">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <h2 className="text-3xl md:text-5xl font-extrabold text-dark mb-4">
             {t('homeMentorsTitle')}<span className="text-gradient">{t('homeMentorsTitleHighlight')}</span>
@@ -492,12 +574,26 @@ export function HomePage() {
           </p>
         </div>
 
+        {/* Search Bar */}
+        <div className="max-w-2xl mx-auto mb-8">
+          <div className="bg-card rounded-2xl p-3 shadow-soft border border-border flex items-center gap-3">
+            <Search className="w-5 h-5 text-muted-foreground ml-2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={isMk ? 'Пребарај по име, предмет...' : 'Search by name, subject, or achievement...'}
+              className="w-full bg-transparent text-dark placeholder:text-muted-foreground outline-none text-sm sm:text-base px-1"
+            />
+          </div>
+        </div>
+
         {/* Filter Pills */}
         <div className="bg-card rounded-2xl p-4 sm:p-6 shadow-soft border border-border mb-8 max-w-5xl mx-auto">
           <div className="flex flex-wrap items-center justify-between gap-4">
             {/* Subject selector */}
             <div className="flex flex-wrap gap-1.5">
-              {SUBJECT_LIST.slice(0, 6).map((s) => (
+              {SUBJECT_LIST.map((s) => (
                 <button
                   key={s}
                   onClick={() => setSelectedSubject(s)}
@@ -580,9 +676,10 @@ export function HomePage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setSelectedSubject(t('homeMentorsPriceAll'))
+                setSelectedSubject('All')
                 setSelectedPrice('all')
                 setOnlyAvailable(false)
+                setSearchQuery('')
               }}
             >
               {t('resetFilters')}
@@ -647,7 +744,6 @@ export function HomePage() {
 
       {/* 9. CTA SECTION */}
       <section className="py-20 gradient-primary dark:bg-none dark:bg-gradient-to-br dark:from-[#06152b] dark:via-[#091f3a] dark:to-[#071629] dark:border-y dark:border-slate-800 relative overflow-hidden text-white">
-        {/* Subtle ambient cyan/teal corner glow in dark mode */}
         <div className="hidden dark:block absolute top-0 right-0 w-96 h-96 bg-accent/10 rounded-full blur-3xl pointer-events-none" />
         <div className="hidden dark:block absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -704,7 +800,6 @@ export function HomePage() {
               </Link>
             </div>
 
-            {/* What we look for checklist */}
             <div className="bg-dark/40 dark:bg-slate-900/80 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-white/20 dark:border-slate-800">
               <h3 className="font-bold text-xl mb-4 text-white dark:text-slate-100">
                 {t('homeCtaChecklistTitle')}
@@ -728,7 +823,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Booking Modal (Shared) */}
       {bookingMentor && (
         <BookingModal
           isOpen={!!bookingMentor}
