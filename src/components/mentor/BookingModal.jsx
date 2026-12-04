@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, CheckCircle, Calendar, Clock } from 'lucide-react'
 import { Button } from '../ui/Button'
+import { sendMail } from '../../lib/sendMail'
 
 export function BookingModal({ isOpen, mentor, onClose }) {
   const [name, setName] = useState('')
@@ -13,6 +14,7 @@ export function BookingModal({ isOpen, mentor, onClose }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [website, setWebsite] = useState('') // honeypot, hidden from real users
 
   if (!isOpen || !mentor) return null
 
@@ -22,7 +24,7 @@ export function BookingModal({ isOpen, mentor, onClose }) {
     onClose()
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!name.trim() || !email.trim() || !phone.trim() || !subject) {
       setErrorMsg('Ве молиме пополнете ги сите задолжителни полиња.')
@@ -32,10 +34,26 @@ export function BookingModal({ isOpen, mentor, onClose }) {
     setIsSubmitting(true)
     setErrorMsg('')
 
-    setTimeout(() => {
-      setIsSubmitting(false)
+    try {
+      await sendMail('booking', {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        mentor: mentor.name ?? '',
+        subject,
+        date,
+        time,
+        price: String(mentor.price ?? ''),
+        notes,
+        website,
+      }, 'mk')
       setIsSuccess(true)
-    }, 500)
+    } catch (err) {
+      console.error('Booking error:', err)
+      setErrorMsg('Резервацијата не можеше да се испрати. Обидете се повторно.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -85,6 +103,16 @@ export function BookingModal({ isOpen, mentor, onClose }) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              <input
+                type="text"
+                name="website"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
               {/* Personal Info */}
               <div className="space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

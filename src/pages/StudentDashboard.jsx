@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
+import { attachMentorProfiles } from '../lib/mentorProfiles'
 import DashboardHeader from '../components/Dashboardheader.jsx'
 import MonthCalendar from '../components/Monthcalendar.jsx'
 import { Button } from '../components/ui/Button'
@@ -32,7 +33,7 @@ export default function StudentDashboard() {
     const [{ data: m }, { data: s }] = await Promise.all([
       supabase
         .from('teacher_subjects')
-        .select('id, level, hourly_rate, teacher_id, subject_id, profiles(full_name, bio), subjects(name)')
+        .select('id, level, hourly_rate, teacher_id, subject_id, subjects(name)')
         .limit(20),
       supabase
         .from('sessions')
@@ -40,7 +41,8 @@ export default function StudentDashboard() {
         .eq('learner_id', user.id)
         .order('created_at', { ascending: false }),
     ])
-    setMentors(m || [])
+    // Mentor names/bios come from the public view (no emails).
+    setMentors(await attachMentorProfiles(m))
     setSessions(s || [])
     setLoading(false)
   }

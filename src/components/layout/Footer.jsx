@@ -102,7 +102,7 @@ export function Footer() {
               </li>
               <li className="pt-2">
                 <a
-                  href="mailto:contact@peerup.mk"
+                  href="mailto:info@peerup.mk"
                   className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
                 >
                   <Mail className="w-4 h-4 text-accent" />

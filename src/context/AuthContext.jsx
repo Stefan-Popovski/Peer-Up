@@ -9,7 +9,8 @@ export function AuthProvider({ children }) {
   const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
 
-  const loadProfile = useCallback(async (userId) => {
+  const loadProfile = useCallback(async (authUser) => {
+    const userId = authUser?.id
     if (!supabase || !userId) {
       setProfile(null)
       return
@@ -19,7 +20,7 @@ export function AuthProvider({ children }) {
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single()
+      .maybeSingle()
 
     if (error) {
       console.error('Error loading profile:', error)
@@ -27,7 +28,32 @@ export function AuthProvider({ children }) {
       return
     }
 
-    setProfile(data || null)
+    if (data) {
+      setProfile(data)
+      return
+    }
+
+    // No profile yet. Happens when email confirmation is on: at sign-up there is
+    // no session, so the profile insert in signUp() is blocked. Create it now,
+    // on the first login, from the name saved with the account.
+    const { data: created, error: createError } = await supabase
+      .from('profiles')
+      .upsert({
+        id: userId,
+        email: authUser.email,
+        full_name: authUser.user_metadata?.full_name || '',
+        role: 'student',
+      }, { onConflict: 'id' })
+      .select()
+      .maybeSingle()
+
+    if (createError) {
+      console.error('Error creating profile:', createError)
+      setProfile(null)
+      return
+    }
+
+    setProfile(created || null)
   }, [])
 
   const loadAdminStatus = useCallback(async (email) => {
@@ -63,7 +89,7 @@ export function AuthProvider({ children }) {
       setUser(session?.user || null)
 
       await Promise.all([
-        loadProfile(session?.user?.id),
+        loadProfile(session?.user),
         loadAdminStatus(session?.user?.email),
       ])
 
@@ -76,7 +102,7 @@ export function AuthProvider({ children }) {
       setUser(session?.user || null)
 
       await Promise.all([
-        loadProfile(session?.user?.id),
+        loadProfile(session?.user),
         loadAdminStatus(session?.user?.email),
       ])
     })
@@ -151,7 +177,7 @@ export function AuthProvider({ children }) {
     signUp,
     signIn,
     signOut,
-    refreshProfile: () => loadProfile(user?.id),
+    refreshProfile: () => loadProfile(user),
     checkIsAdmin: loadAdminStatus,
   }
 

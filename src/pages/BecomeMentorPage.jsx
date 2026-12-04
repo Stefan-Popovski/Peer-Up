@@ -4,7 +4,7 @@ import { ArrowLeft, Award, Send, CheckCircle2, AlertCircle, ChevronDown } from '
 import { Button } from '../components/ui/Button'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../context/LanguageContext'
-import emailjs from '@emailjs/browser'
+import { sendMail } from '../lib/sendMail'
 
 const SUBJECT_ENGLISH_MAP = {
   'Математика': 'Mathematics',
@@ -124,9 +124,11 @@ export function BecomeMentorPage() {
     setErrorMsg('')
     setSubmitting(true)
 
+    let saved = false
     try {
       if (supabase) {
-        await supabase.from('mentor_applications').insert({
+        // Supabase returns { error } instead of throwing, so check it explicitly.
+        const { error } = await supabase.from('mentor_applications').insert({
           full_name: `${firstName} ${lastName}`,
           email: email,
           phone: phone,
@@ -135,12 +137,38 @@ export function BecomeMentorPage() {
           education_detail: education,
           status: 'pending',
         })
+        if (error) throw error
+        saved = true
       }
     } catch (err) {
       console.error('Submission error:', err)
       setErrorMsg(isMk ? 'Грешка при испраќање. Обидете се повторно.' : 'Failed to send. Please try again.')
       setSubmitting(false)
       return
+    }
+
+    // Email the team (with the full application) and send the applicant a confirmation.
+    try {
+      await sendMail('mentor', {
+        name: `${firstName} ${lastName}`,
+        email,
+        phone,
+        birthDate,
+        subjects: finalSubjects.join(', '),
+        education,
+        achievements,
+        motivation,
+        availability,
+        website: formData.get('website')?.toString() || '',
+      }, isMk ? 'mk' : 'en')
+    } catch (err) {
+      console.error('Mentor application email error:', err)
+      // If the application was saved, the team still sees it in the admin panel.
+      if (!saved) {
+        setErrorMsg(isMk ? 'Грешка при испраќање. Обидете се повторно.' : 'Failed to send. Please try again.')
+        setSubmitting(false)
+        return
+      }
     }
 
     setSubmitting(false)
@@ -242,6 +270,15 @@ export function BecomeMentorPage() {
                   )}
 
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    <input
+                      type="text"
+                      name="website"
+                      defaultValue=""
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="hidden"
+                    />
                     {/* First & Last Name */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">

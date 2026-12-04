@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
+import { requestSignupCode, verifySignupCode } from '../lib/sendMail'
 import ThemeToggle from '../components/ThemeToggle.jsx'
 import LanguageToggle from '../components/LanguageToggle.jsx'
 import { Button } from '../components/ui/Button'
@@ -15,42 +16,100 @@ export default function AuthPage() {
   const [password, setPassword] = useState('')
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [code, setCode] = useState('')
 
   const { signIn, signUp, checkIsAdmin } = useAuth()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const isMk = language !== 'en'
   const navigate = useNavigate()
+
+  // After a successful login (password or verification code).
+  const finishLogin = async (user) => {
+    const admin = await checkIsAdmin(user.email)
+    if (!admin) {
+      const { data: approvedData } = await supabase
+        .from('approved_mentors')
+        .select('email')
+        .eq('email', user.email)
+        .maybeSingle()
+
+      if (approvedData) {
+        await supabase
+          .from('profiles')
+          .update({ role: 'mentor' })
+          .eq('id', user.id)
+      }
+    }
+    navigate('/')
+  }
+
+  // Sign-up flow: 1) email a 6-digit code (our PHP script), 2) user enters it,
+  // 3) only then create the Supabase account.
+  const codeErrorText = (err) => {
+    const m = {
+      wrong_code: isMk ? 'Погрешен код. Обидете се повторно.' : 'Wrong code. Please try again.',
+      code_expired: isMk ? 'Кодот истече. Побарајте нов код.' : 'The code has expired. Request a new one.',
+      too_many_tries: isMk ? 'Премногу обиди. Побарајте нов код.' : 'Too many attempts. Request a new code.',
+      too_many_requests: isMk ? 'Премногу барања. Почекајте неколку минути.' : 'Too many requests. Please wait a few minutes.',
+    }
+    return m[err?.message] || (isMk ? 'Кодот не можеше да се испрати. Обидете се повторно.' : 'Could not send the code. Please try again.')
+  }
+
+  const sendCode = async () => {
+    await requestSignupCode(email.trim(), fullName.trim(), isMk ? 'mk' : 'en')
+    setCode('')
+    setMode('verify')
+    setMsg({
+      type: 'ok',
+      text: isMk
+        ? `Испративме код за потврда на ${email}. Проверете го и Spam фолдерот.`
+        : `We sent a verification code to ${email}. Check your spam folder too.`,
+    })
+  }
+
+  const resendCode = async () => {
+    setBusy(true)
+    setMsg(null)
+    try {
+      await sendCode()
+    } catch (err) {
+      setMsg({ type: 'error', text: codeErrorText(err) })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setBusy(true)
     setMsg(null)
     try {
-      if (mode === 'signup') {
-        const { error } = await signUp({ email, password, fullName, role: 'student' })
+      if (mode === 'verify') {
+        try {
+          await verifySignupCode(email.trim(), code.replace(/\s/g, ''))
+        } catch (err) {
+          throw new Error(codeErrorText(err))
+        }
+        // Email confirmed by our code: now create the account.
+        const { data, error } = await signUp({ email: email.trim(), password, fullName, role: 'student' })
         if (error) throw error
-        setMsg({ type: 'ok', text: 'Check your email to confirm your account, then sign in.' })
+        if (data?.session) {
+          await finishLogin(data.user)
+          return
+        }
+        // Supabase's own email confirmation is switched on: they also need its link.
+        setMsg({ type: 'ok', text: isMk ? 'Сметката е создадена. Проверете ја е-поштата за потврда, па најавете се.' : 'Account created. Check your email to confirm, then sign in.' })
         setMode('signin')
+      } else if (mode === 'signup') {
+        try {
+          await sendCode()
+        } catch (err) {
+          throw new Error(codeErrorText(err))
+        }
       } else {
         const { data, error } = await signIn({ email, password })
         if (error) throw error
-
-        const admin = await checkIsAdmin(email)
-        if (!admin) {
-          const { data: approvedData } = await supabase
-            .from('approved_mentors')
-            .select('email')
-            .eq('email', data.user.email)
-            .single()
-
-          if (approvedData) {
-            await supabase
-              .from('profiles')
-              .update({ role: 'mentor' })
-              .eq('id', data.user.id)
-          }
-        }
-
-        navigate('/')
+        await finishLogin(data.user)
       }
     } catch (err) {
       console.error('Auth error details:', err)
@@ -79,10 +138,52 @@ export default function AuthPage() {
         <div className="text-center mb-6">
           <img src="/logo.svg" alt="PeerUp Logo" className="h-16 w-auto mx-auto object-contain mb-3" />
           <h1 className="text-2xl font-extrabold text-dark tracking-tight">
-            {mode === 'signup' ? t('createAccount') : t('welcomeBack')}
+            {mode === 'verify'
+              ? (isMk ? 'Потврдете ја е-поштата' : 'Verify your email')
+              : mode === 'signup' ? t('createAccount') : t('welcomeBack')}
           </h1>
         </div>
 
+        {mode === 'verify' ? (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-dark mb-1">
+                {isMk ? 'Код за потврда' : 'Verification code'}
+              </label>
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d\s]/g, ''))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="123456"
+                required
+                minLength={6}
+                maxLength={12}
+                autoFocus
+                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-center text-2xl tracking-[0.4em] font-bold text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
+              />
+            </div>
+            <Button
+              type="submit"
+              variant="default"
+              size="lg"
+              disabled={busy}
+              loading={busy}
+              className="w-full font-bold shadow-none hover:shadow-none mt-2"
+            >
+              {busy ? t('pleaseWait') : (isMk ? 'Потврди' : 'Verify')}
+            </Button>
+            <div className="flex items-center justify-between text-xs">
+              <button type="button" onClick={resendCode} disabled={busy} className="text-primary font-bold hover:underline cursor-pointer">
+                {isMk ? 'Испрати нов код' : 'Send a new code'}
+              </button>
+              <button type="button" onClick={() => { setMode('signup'); setMsg(null) }} className="text-muted-foreground hover:text-dark cursor-pointer">
+                {isMk ? 'Промени е-пошта' : 'Change email'}
+              </button>
+            </div>
+          </form>
+        ) : (
+        <>
         {/* Mode Tabs */}
         <div className="flex border-b border-border mb-6">
           <TabButton active={mode === 'signin'} onClick={() => setMode('signin')} label={t('signIn')} />
@@ -146,6 +247,8 @@ export default function AuthPage() {
             {busy ? t('pleaseWait') : mode === 'signup' ? t('signUp') : t('signIn')}
           </Button>
         </form>
+        </>
+        )}
 
         {msg && (
           <div

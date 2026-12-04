@@ -1,0 +1,18 @@
+# PeerUp on cPanel (Apache)
+
+# Force HTTPS
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Block direct access to the mail config
+<Files "mail-config.php">
+  Require all denied
+</Files>
+
+# React Router: send every page URL (e.g. /contact, /admin) to index.html,
+# but leave real files and the /api folder alone.
+RewriteCond %{REQUEST_URI} !^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ /index.html [L]

@@ -27,6 +27,27 @@
   </head>
   <body class="bg-background text-foreground antialiased">
     <div id="root"></div>
+
+    <!--
+      Netlify Forms: these hidden forms tell Netlify which forms and fields exist.
+      The React forms submit to them via src/lib/sendMail.js.
+      Keep field names in sync with sendMail() calls.
+    -->
+    <form name="contact" netlify netlify-honeypot="website" hidden>
+      <input name="website" /><input name="name" /><input name="email" />
+      <textarea name="message"></textarea>
+    </form>
+    <form name="booking" netlify netlify-honeypot="website" hidden>
+      <input name="website" /><input name="name" /><input name="email" /><input name="phone" />
+      <input name="mentor" /><input name="subject" /><input name="date" /><input name="time" />
+      <input name="price" /><textarea name="notes"></textarea>
+    </form>
+    <form name="mentor-application" netlify netlify-honeypot="website" hidden>
+      <input name="website" /><input name="name" /><input name="email" /><input name="phone" />
+      <input name="birthDate" /><input name="subjects" />
+      <textarea name="education"></textarea><textarea name="achievements"></textarea>
+      <textarea name="motivation"></textarea><textarea name="availability"></textarea>
+    </form>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

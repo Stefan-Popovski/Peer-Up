@@ -6,6 +6,7 @@ import { BookingModal } from '../components/mentor/BookingModal'
 import { Button } from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 import { supabase } from '../lib/supabase'
+import { attachMentorProfiles, fetchMentorProfiles } from '../lib/mentorProfiles'
 
 export function MentorDirectoryPage() {
   const { t, language } = useLanguage()
@@ -31,9 +32,11 @@ export function MentorDirectoryPage() {
       setLoading(true)
       try {
         if (supabase) {
-          const { data: tsData, error: tsError } = await supabase
+          const { data: tsRows, error: tsError } = await supabase
             .from('teacher_subjects')
-            .select('id, level, hourly_rate, teacher_id, subject_id, profiles(full_name, bio, avatar_url), subjects(name)')
+            .select('id, level, hourly_rate, teacher_id, subject_id, subjects(name)')
+          // Mentor names/bios come from the public view (no emails).
+          const tsData = tsError ? null : await attachMentorProfiles(tsRows)
 
           if (!tsError && tsData && tsData.length > 0) {
             const mapped = tsData.map((ts) => ({
@@ -50,10 +53,7 @@ export function MentorDirectoryPage() {
             }))
             if (isMounted) setSupabaseMentors(mapped)
           } else {
-            const { data: profData } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('role', 'mentor')
+            const profData = await fetchMentorProfiles()
 
             if (profData && profData.length > 0) {
               const mapped = profData.map((p) => ({

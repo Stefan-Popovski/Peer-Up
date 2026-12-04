@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button'
 import { BookingModal } from '../components/mentor/BookingModal'
 import { useLanguage } from '../context/LanguageContext'
 import { supabase } from '../lib/supabase'
+import { attachMentorProfiles, fetchMentorProfiles } from '../lib/mentorProfiles'
 
 export function MentorProfilePage() {
   const { slug } = useParams()
@@ -22,10 +23,12 @@ export function MentorProfilePage() {
       setLoading(true)
       try {
         if (supabase) {
-          const { data: tsData } = await supabase
+          const { data: tsRows } = await supabase
             .from('teacher_subjects')
-            .select('id, level, hourly_rate, teacher_id, subject_id, profiles(full_name, bio, avatar_url), subjects(name)')
+            .select('id, level, hourly_rate, teacher_id, subject_id, subjects(name)')
             .eq('id', slug)
+          // Mentor name/bio come from the public view (no emails).
+          const tsData = await attachMentorProfiles(tsRows)
 
           if (tsData && tsData.length > 0) {
             const ts = tsData[0]
@@ -43,11 +46,7 @@ export function MentorProfilePage() {
             }
             if (isMounted) setMentor(m)
           } else {
-            const { data: pData } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', slug)
-              .single()
+            const [pData] = await fetchMentorProfiles([slug])
 
             if (pData) {
               const m = {

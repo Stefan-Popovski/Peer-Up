@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Mail, CheckCircle2, ShieldAlert, Send, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
+import { sendMail } from '../lib/sendMail'
 
 export function ContactPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -10,14 +11,30 @@ export function ContactPage() {
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
-  const { t } = useLanguage()
+  const [errorMsg, setErrorMsg] = useState('')
+  const [website, setWebsite] = useState('') // honeypot, hidden from real users
+  const { t, language } = useLanguage()
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setSending(true)
-    await new Promise((r) => setTimeout(r, 600))
-    setSending(false)
-    setSubmitted(true)
+    setErrorMsg('')
+    try {
+      await sendMail('contact', { name, email, message, website }, language)
+      setSubmitted(true)
+      setName('')
+      setEmail('')
+      setMessage('')
+    } catch (err) {
+      console.error('Contact form error:', err)
+      setErrorMsg(
+        language === 'en'
+          ? 'The message could not be sent. Please try again or email us directly.'
+          : 'Пораката не можеше да се испрати. Обидете се повторно или пишете ни директно.'
+      )
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -56,6 +73,23 @@ export function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <h2 className="text-xl font-bold text-dark mb-4">{t('contactFormTitle')}</h2>
+
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-muted text-dark border border-border text-sm font-medium">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <input
+                  type="text"
+                  name="website"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
 
                 <div>
                   <label className="block text-xs font-semibold text-dark mb-1">
@@ -122,7 +156,7 @@ export function ContactPage() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-semibold">{t('contactEmailDirectLabel')}</p>
-                <a href="mailto:contact@peerup.mk" className="text-base font-bold text-dark hover:text-primary transition-colors">
+                <a href="mailto:info@peerup.mk" className="text-base font-bold text-dark hover:text-primary transition-colors">
                   info@peerup.mk
                 </a>
               </div>
