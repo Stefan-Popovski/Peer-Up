@@ -314,17 +314,8 @@ export function HomePage() {
       {/* 1. HERO SECTION */}
       <section className="relative min-h-[92vh] pt-28 pb-20 overflow-hidden flex items-center bg-background">
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
-          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-            {/* Left Col */}
-            <div className="flex-1 text-center lg:text-left">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/25 text-primary text-xs sm:text-sm font-semibold mb-6 animate-fade-in-up">
-                <Sparkles className="w-4 h-4 text-accent" />
-                <span>{t('homeHeroBadge')}</span>
-              </div>
-
-              <p className="text-primary font-semibold text-sm md:text-base mb-3 animate-fade-in-up">
-                {t('homeHeroHook')}
-              </p>
+          {/* Centered hero (single column, no example mentor card) */}
+          <div className="max-w-4xl mx-auto text-center">
 
               <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-dark leading-[1.1] mb-12 animate-fade-in-up">
                 {t('homeHeroTitle1')}{' '}
@@ -454,9 +445,6 @@ export function HomePage() {
             <h2 className="text-3xl md:text-5xl font-extrabold text-dark mb-4">
               {t('homeSubjectsTitle')}
             </h2>
-            <p className="text-muted-foreground text-base md:text-lg">
-              {t('homeSubjectsSubtitle')}
-            </p>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto mb-12">
@@ -603,16 +591,9 @@ export function HomePage() {
       {/* 8. FAQ ACCORDION */}
       <section className="py-20 container mx-auto px-4 sm:px-6 max-w-4xl">
         <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3 border border-primary/20">
-            <Sparkles className="w-4 h-4 text-accent" />
-            <span>{t('homeFaqBadge')}</span>
-          </div>
           <h2 className="text-3xl md:text-5xl font-extrabold text-dark mb-3">
             {t('homeFaqTitle')}
           </h2>
-          <p className="text-muted-foreground text-base">
-            {t('homeFaqSubtitle')}
-          </p>
         </div>
 
         <div className="space-y-3">

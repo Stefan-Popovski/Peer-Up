@@ -20,7 +20,7 @@ export function SubjectsPage() {
         ? 'Од основни аритметички операции до виша математика, алгебра, геометрија, тригонометрија и диференцијални равенки.'
         : 'From basic arithmetic to advanced mathematics, algebra, geometry, trigonometry, and differential equations.',
       topics: isMk
-        ? ['Алгебра и функции', 'Планиметрија и стереометрија', 'Тригонометрија', 'Државна матура', 'Олимпијади и натпревари']
+        ? ['Алгебра и функции', 'Геометрија', 'Тригонометрија', 'Државна матура', 'Олимпијади и натпревари']
         : ['Algebra & functions', 'Geometry & trigonometry', 'Calculus basics', 'State matriculation', 'Olympiads & competitions'],
     },
     {
@@ -31,8 +31,8 @@ export function SubjectsPage() {
       count: 32,
       color: 'bg-accent/20 text-dark border-accent/40',
       description: isMk
-        ? 'Разбирање на природните закони низ практични експерименти, решавање сложени физички проблеми и припрема за натпревари.'
-        : 'Understanding laws of nature through experiments, complex physics problem solving, and competition preparation.',
+        ? 'Разбирање на природните закони, решавање сложени физички проблеми и припрема за натпревари.'
+        : 'Understanding laws of nature, complex physics problem solving, and competition preparation.',
       topics: isMk
         ? ['Класична механика', 'Електромагнетизам', 'Термодинамика', 'Оптика и бранови', 'Решавање задачи за натпревар']
         : ['Classical mechanics', 'Electromagnetism', 'Thermodynamics', 'Optics & waves', 'Competition problem solving'],
@@ -62,8 +62,8 @@ export function SubjectsPage() {
         ? 'Клеточна биологија, анатомија на човекот, генетика, екологија и еволуција со фокус на разбирање на животните процеси.'
         : 'Cell biology, human anatomy, genetics, ecology, and evolution focusing on deep understanding of life processes.',
       topics: isMk
-        ? ['Цитологија и генетика', 'Човечка анатомија и физиологија', 'Ботаника и зоологија', 'Екологија', 'Подготовка за матура']
-        : ['Cytology & genetics', 'Human anatomy & physiology', 'Botany & zoology', 'Ecology', 'Matriculation exam prep'],
+        ? ['Цитологија и генетика', 'Човечка анатомија и физиологија', 'Растенија и нивниот развој', 'Екологија', 'Подготовка за матура']
+        : ['Cytology & genetics', 'Human anatomy & physiology', 'Plant Growth & Development', 'Ecology', 'Matriculation exam prep'],
     },
     {
       key: 'english',
@@ -76,7 +76,7 @@ export function SubjectsPage() {
         ? 'Граматика, пишување есеи, разговорна течност, проширување на вокабулар и подготовка за меѓународни испити како IELTS и TOEFL.'
         : 'Grammar, essay writing, conversational fluency, vocabulary expansion, and international exam prep (IELTS / TOEFL).',
       topics: isMk
-        ? ['Конверзација и изговор', 'Граматички структури', 'Пишување академски есеи', 'Подготовка за IELTS / TOEFL', 'Училишна програма']
+        ? ['Зборување и изговор', 'Граматички структури', 'Пишување академски есеи', 'Подготовка за IELTS / TOEFL', 'Училишна програма']
         : ['Conversation & pronunciation', 'Grammar structures', 'Academic essay writing', 'IELTS / TOEFL preparation', 'School curriculum'],
     },
     {
@@ -90,7 +90,7 @@ export function SubjectsPage() {
         ? 'Изучување на германски јазик од почетно ниво (A1) до напредно (B2/C1) со интерактивни разговори и граматички вежби.'
         : 'Learning German from beginner level (A1) to advanced (B2/C1) with interactive conversation and grammar practice.',
       topics: isMk
-        ? ['Почетни нивоа A1-A2', 'Средни нивоа B1-B2', 'Германска граматика', 'Конверзациски часови', 'Goethe испити']
+        ? ['Почетни нивоа A1-A2', 'Средни нивоа B1-B2', 'Германска граматика и вокабулар', 'Конверзациски часови', 'Goethe испити']
         : ['Beginner levels A1-A2', 'Intermediate levels B1-B2', 'German grammar', 'Conversation sessions', 'Goethe exams'],
     },
     {
@@ -115,8 +115,8 @@ export function SubjectsPage() {
       count: 18,
       color: 'bg-dark/10 text-dark border-dark/20',
       description: isMk
-        ? 'Македонска и општа светска историја низ фасцинантни приказни, хронологија, историски извори и припрема за матура.'
-        : 'Macedonian and world history through fascinating narratives, chronology, primary sources, and matriculation exam prep.',
+        ? 'Македонска и општа светска историја низ приказни, хронологија, историски извори и припрема за матура.'
+        : 'Macedonian and world history through narratives, chronology, primary sources, and matriculation exam prep.',
       topics: isMk
         ? ['Античка и средновековна историја', 'Нов век и современа историја', 'Македонска национална историја', 'Подготовка за матура', 'Анализа на историски настани']
         : ['Ancient & medieval history', 'Modern & contemporary history', 'Macedonian national history', 'Matriculation prep', 'Historical analysis'],
@@ -168,9 +168,9 @@ export function SubjectsPage() {
                     <h3 className="text-xl font-bold text-dark">
                       {subject.name}
                     </h3>
-                    <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
+                    {/* <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full border border-primary/20">
                       {subject.count}{t('subjectsMentors')}
-                    </span>
+                    </span> */}
                   </div>
                   <p className="text-muted-foreground text-xs leading-relaxed mb-4">
                     {subject.description}

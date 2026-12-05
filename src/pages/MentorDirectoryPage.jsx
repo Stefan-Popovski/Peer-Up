@@ -104,9 +104,6 @@ export function MentorDirectoryPage() {
 
   const PRICE_FILTERS = [
     { value: 'all', label: isMk ? 'Сите цени' : 'All prices' },
-    { value: 'low', label: '≤€9/час' },
-    { value: 'mid', label: '€10-12/час' },
-    { value: 'high', label: '>€12/час' },
   ]
 
   const SORT_OPTIONS = [
@@ -178,14 +175,10 @@ export function MentorDirectoryPage() {
       {/* Banner */}
       <section className="relative overflow-hidden py-14 bg-gradient-to-b from-primary/10 via-background to-background">
         <div className="container mx-auto px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/15 text-primary text-sm font-semibold mb-6 border border-primary/20">
-            <Sparkles className="w-4 h-4 text-accent" />
-            <span>{isMk ? 'Верифицирани ментори' : 'Verified mentors'}</span>
-          </div>
           <h1 className="text-4xl md:text-6xl font-extrabold text-dark mb-4 leading-tight max-w-3xl mx-auto">
             {isMk ? 'Запознај ги нашите ' : 'Meet our '}{' '}
             <span className="text-gradient">
-              {isMk ? 'топ ментори' : 'top mentors'}
+              {isMk ? 'ментори' : 'mentors'}
             </span>
           </h1>
           <p className="text-muted-foreground text-base md:text-lg max-w-xl mx-auto mb-8">

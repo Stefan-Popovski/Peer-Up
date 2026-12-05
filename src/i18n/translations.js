@@ -9,15 +9,15 @@ export const translations = {
     openMenu: 'Open menu',
 
     // --- Home page ---
-    homeHeroBadge: 'The first peer-to-peer tutoring platform in Macedonia',
-    homeHeroHook: 'Struggling with school subjects? Want affordable help?',
+    // homeHeroBadge: 'The first peer-to-peer tutoring platform in Macedonia',
+    // homeHeroHook: 'Struggling with school subjects? Want affordable help?',
     homeHeroTitle1: 'Learn from ',
     homeHeroTitle2: 'young mentors ',
     homeHeroTitle3: 'who understand you',
     homeFindMentor: 'Find a mentor',
     homeBecomeMentor: 'Become a mentor',
     homeStatStudents: '500+ satisfied students',
-    homeStatMentors: '50+ verified mentors',
+    // homeStatMentors: '50+ verified mentors',
     homeStatRating: '4.9/5 average rating',
     homeStatSelection: '100% selected mentors',
 
@@ -41,12 +41,12 @@ export const translations = {
     homeHowItWorksMore: 'Learn more about the process',
 
     homeSubjectsTitle: 'Subjects and areas',
-    homeSubjectsSubtitle: 'From math to languages — find a mentor for every school subject',
+    // homeSubjectsSubtitle: 'From math to languages — find a mentor for every school subject',
     homeSubjectsNotFound: "Don't see your subject? We have mentors for all school subjects!",
     homeSubjectsSeeAll: 'See all subjects',
 
     homeMentorsTitle: 'Meet our ',
-    homeMentorsTitleHighlight: 'verified mentors',
+    homeMentorsTitleHighlight: ' mentors',
     homeMentorsSubtitle: 'All mentors are selected based on academic achievements',
     homeMentorsPriceLabel: 'Price:',
     homeMentorsPriceAll: 'All',
@@ -56,9 +56,7 @@ export const translations = {
     noMentorsFoundDesc: 'There are currently no mentors available for the selected criteria. Try resetting the filters.',
     resetFilters: 'Reset filters',
 
-    homeFaqBadge: 'Questions & answers',
     homeFaqTitle: 'Frequently asked questions',
-    homeFaqSubtitle: 'Everything you need to know before booking your first lesson',
 
     homeCtaBadge: 'Join the community',
     homeCtaTitle: 'Want to become a mentor?',
@@ -204,8 +202,8 @@ export const translations = {
 
     // --- Subjects page ---
     subjectsBadge: 'Subjects & areas',
-    subjectsTitle: 'Find a mentor for',
-    subjectsTitleHighlight: 'every school subject',
+    subjectsTitle: 'Which subject do you',
+    subjectsTitleHighlight: ' need help with?',
     subjectsSubtitle: 'All subjects are covered by mentors who mastered them with top grades and olympiad recognition.',
     subjectsBrowseAll: 'Browse all mentors',
     subjectsMentors: '+ mentors',
@@ -238,8 +236,8 @@ export const translations = {
     howStepsSubtitle: 'Everything is designed to be fast, intuitive, and tailored to your pace.',
     howAdvantageBadge: 'Why peer mentorship?',
     howAdvantageTitle: 'PeerUp vs Traditional Private Tutoring',
-    howAdvantageSubtitle: 'Why young mentors achieve better results with students:',
-    howColFeature: 'Feature',
+    howAdvantageSubtitle: 'Why young mentors are a better choice for students:',
+    howColFeature: '',
     howColPeerUp: 'PeerUp Academy',
     howColTraditional: 'Traditional tutoring',
     howGuaranteeTitle: '100% Satisfaction & Safety Guarantee',
@@ -263,15 +261,15 @@ export const translations = {
     openMenu: 'Отвори мени',
 
     // --- Home page ---
-    homeHeroBadge: 'Првата peer-to-peer tutoring платформа во Македонија',
-    homeHeroHook: 'Се мачиш со училишните предмети? Сакаш достапна помош?',
+    // homeHeroBadge: 'Првата peer-to-peer tutoring платформа во Македонија',
+    // homeHeroHook: 'Се мачиш со училишните предмети? Сакаш достапна помош?',
     homeHeroTitle1: 'Учи од ',
     homeHeroTitle2: 'млади ментори ',
     homeHeroTitle3: 'кои те разбираат',
     homeFindMentor: 'Најди ментор',
     homeBecomeMentor: 'Стани ментор',
     homeStatStudents: '500+ задоволни ученици',
-    homeStatMentors: '50+ верифицирани ментори',
+    // homeStatMentors: '50+ верифицирани ментори',
     homeStatRating: '4.9/5 просечна оценка',
     homeStatSelection: '100% селектирани ментори',
 
@@ -295,12 +293,12 @@ export const translations = {
     homeHowItWorksMore: 'Дознај повеќе за процесот',
 
     homeSubjectsTitle: 'Предмети и области',
-    homeSubjectsSubtitle: 'Од математика до јазици — најди ментор за секој училишен предмет',
+    // homeSubjectsSubtitle: 'Од математика до јазици — најди ментор за секој училишен предмет',
     homeSubjectsNotFound: 'Не го гледате вашиот предмет? Имаме ментори за сите училишни предмети!',
     homeSubjectsSeeAll: 'Види ги сите предмети',
 
     homeMentorsTitle: 'Запознај ги нашите ',
-    homeMentorsTitleHighlight: 'верифицирани ментори',
+    homeMentorsTitleHighlight: 'ментори',
     homeMentorsSubtitle: 'Сите ментори се селектирани врз основа на академски достигнувања',
     homeMentorsPriceLabel: 'Цена:',
     homeMentorsPriceAll: 'Сите',
@@ -310,9 +308,7 @@ export const translations = {
     noMentorsFoundDesc: 'Моментално нема достапни ментори за избраните критериуми. Обидете се со ресетирање на филтрите.',
     resetFilters: 'Ресетирај филтри',
 
-    homeFaqBadge: 'Прашања и одговори',
     homeFaqTitle: 'Често поставувани прашања',
-    homeFaqSubtitle: 'Сè што треба да знаеш пред да го закажете Вашиот прв час',
 
     homeCtaBadge: 'Придружи се на заедницата',
     homeCtaTitle: 'Сакаш да станеш ментор?',
@@ -339,7 +335,7 @@ export const translations = {
     pleaseWait: 'Почекај…',
     createAccount: 'Создади профил',
     welcomeBack: 'Добредојде назад',
-    wantTeachInstead: 'Сакаш наместо тоа да предаваш?',
+    wantTeachInstead: 'Сакаш да предаваш?',
     applyMentor: 'Пријави се за ментор',
 
     // --- Mentor application page ---
@@ -413,7 +409,7 @@ export const translations = {
     footerHowItWorks: 'Како функционира',
     footerSubjects: 'Предмети и области',
     footerPricing: 'Цени и пакети',
-    footerMentors: 'Верифицирани ментори',
+    // footerMentors: 'Верифицирани ментори',
     footerForMentors: 'За ментори',
     footerBecomeMentor: 'Стани ментор',
     footerEarnings: 'Заработка и бенефити',
@@ -458,8 +454,8 @@ export const translations = {
 
     // --- Subjects page ---
     subjectsBadge: 'Предмети и наставни области',
-    subjectsTitle: 'Најди ментор за',
-    subjectsTitleHighlight: 'секој училиштен предмет',
+    subjectsTitle: 'По кој предмет',
+    subjectsTitleHighlight: 'ти треба помош?',
     subjectsSubtitle: 'Сите предмети се покриени од ментори кои ги совладале истите со максимални оценки и олимписки признанија.',
     subjectsBrowseAll: 'Прегледај ги сите ментори',
     subjectsMentors: '+ ментори',
@@ -491,9 +487,9 @@ export const translations = {
     howStepsTitle: 'Четири чекори до Вашиот прв час',
     howStepsSubtitle: 'Сè е дизајнирано да биде брзо, интуитивно и целосно прилагодено на Вашето темпо.',
     howAdvantageBadge: 'Зошто врсничко менторство?',
-    howAdvantageTitle: 'PeerUp vs Традиционални приватни часови',
-    howAdvantageSubtitle: 'Зошто младите ментори постигнуваат подобри резултати кај учениците:',
-    howColFeature: 'Карактеристика',
+    howAdvantageTitle: 'PeerUp наспроти Традиционални приватни часови',
+    howAdvantageSubtitle: 'Зошто младите ментори се подобар избор за учениците:',
+    howColFeature: '',
     howColPeerUp: 'PeerUp Академија',
     howColTraditional: 'Традиционални часови',
     howGuaranteeTitle: '100% Гаранција за задоволство и безбедност',

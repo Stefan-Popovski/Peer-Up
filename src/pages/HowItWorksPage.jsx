@@ -36,8 +36,8 @@ export function HowItWorksPage() {
       icon: Video,
       title: isMk ? 'Учете онлајн од удобноста на Вашиот дом' : 'Learn online from the comfort of home',
       description: isMk
-        ? 'Часовите се одвиваат 100% онлајн преку Google Meet. Користете споделување екран, интерактивна дигитална табла и решавајте задачи рамо до рамо, без губење време и пари на патување низ градот.'
-        : 'Lessons take place 100% online via Google Meet. Use screen sharing, interactive digital whiteboards, and solve problems side by side without commuting.',
+        ? 'Часовите ќе се одвиваат 100% онлајн преку Google Meet. Ќе користите споделување екран и интерактивна дигитална табла за заедничко решавање задачи, без губење време и пари на патување низ градот.'
+        : 'Lessons will take place 100% online via Google Meet. You will use screen sharing and interactive digital whiteboards to solve problems together, without wasting time and money commuting across the city.',
       highlights: isMk
         ? ['Без патување и гужви', 'Интерактивна виртуелна табла', 'Директно прашување без срам']
         : ['No travel or commuting', 'Interactive virtual whiteboard', 'Direct questions without hesitation'],
@@ -50,8 +50,8 @@ export function HowItWorksPage() {
         ? 'Гледајте како Вашите оценки и самодоверба растат! Вашиот ментор ќе ти помогне не само со моменталните задачи, туку и ќе те научи како поефикасно да учиш и да размислуваш самостојно.'
         : 'Watch your grades and confidence grow! Your mentor helps not only with current homework, but also teaches you how to study effectively and think independently.',
       highlights: isMk
-        ? ['Повисоки оценки и петки', 'Подготовка за натпревари и матура', 'Развивање критичко размислување']
-        : ['Higher grades & top marks', 'Preparation for competitions & finals', 'Developing critical thinking'],
+        ? ['Подобрен успех', 'Подготовка за натпревари и тестови', 'Развивање критичко размислување']
+        : ['Improved academic performance', 'Preparation for competitions & finals', 'Developing critical thinking'],
     },
   ], [isMk])
 
@@ -71,18 +71,18 @@ export function HowItWorksPage() {
         ? '100% онлајн, учете од Вашата соба или каде и да сте'
         : '100% online, learn from your room or anywhere you are',
       traditional: isMk
-        ? 'Патување до наставникот, губење време во сообраќај'
-        : 'Commuting to the tutor, wasted time in traffic',
+        ? 'Патување до наставникот, губење време во сообраќај, недостапност надвор од Скопје'
+        : 'Commuting to the tutor, wasted time in traffic, not available outside of Skopje',
     },
-    {
-      feature: isMk ? 'Цена' : 'Price',
-      peerUp: isMk
-        ? 'Достапни цени од €8 до €12 по час'
-        : 'Affordable rates from €8 to €12 per hour',
-      traditional: isMk
-        ? 'Често над €20-€30 по час без транспарентност'
-        : 'Often over €20-€30 per hour with no transparency',
-    },
+    // {
+    //   feature: isMk ? 'Цена' : 'Price',
+    //   peerUp: isMk
+    //     ? 'Достапни цени од €8 до €12 по час'
+    //     : 'Affordable rates from €8 to €12 per hour',
+    //   traditional: isMk
+    //     ? 'Често над €20-€30 по час без транспарентност'
+    //     : 'Often over €20-€30 per hour with no transparency',
+    // },
     {
       feature: isMk ? 'Флексибилност' : 'Flexibility',
       peerUp: isMk
@@ -177,10 +177,10 @@ export function HowItWorksPage() {
       <section className="py-20 bg-muted/40 border-y border-border">
         <div className="container mx-auto px-4 sm:px-6 max-w-5xl">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-green/15 text-green text-xs font-semibold mb-3 border border-green/30">
+            {/* <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-green/15 text-green text-xs font-semibold mb-3 border border-green/30">
               <HeartHandshake className="w-4 h-4" />
               <span>{t('howAdvantageBadge')}</span>
-            </div>
+            </div> */}
             <h2 className="text-3xl md:text-4xl font-bold text-dark mb-4">
               {t('howAdvantageTitle')}
             </h2>
@@ -193,7 +193,7 @@ export function HowItWorksPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 bg-muted p-4 md:p-6 text-sm font-bold text-dark border-b border-border">
               <div className="hidden md:block">{t('howColFeature')}</div>
               <div className="text-primary flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-accent" />
+                {/* <Sparkles className="w-4 h-4 text-accent" /> instead of Sparkles, the logo here */}
                 <span>{t('howColPeerUp')}</span>
               </div>
               <div className="text-muted-foreground hidden md:block">{t('howColTraditional')}</div>

@@ -52,8 +52,8 @@ export function BecomeMentorInfoPage() {
     {
       title: isMk ? 'Одлично познавање на предметот' : 'Strong Subject Mastery',
       desc: isMk
-        ? 'Високи академски постигнувања, учество на натпревари или сертификати во соодветната област.'
-        : 'Top grades, competition awards, or certifications in the subject you wish to teach.',
+        ? 'Високи оценки, учество на натпревари, сертификати или можност за дополнителни часови во соодветната област.'
+        : 'Top grades, competition awards, certifications, or availability to provide additional lessons in the subject area.',
     },
     {
       title: isMk ? 'Статус на ученик или студент' : 'Student Status',
@@ -68,7 +68,7 @@ export function BecomeMentorInfoPage() {
         : 'Must be at least 16 years old to sign a mentorship contract.',
     },
     {
-      title: isMk ? 'Одлични комуникациски вештини' : 'Good Communication Skills',
+      title: isMk ? 'Комуникациски вештини' : 'Communication Skills',
       desc: isMk
         ? 'Трпение, емпатија и способност да ги објасните сложените концепти на едноставен начин.'
         : 'Patience, empathy, and the ability to explain complex concepts clearly.',

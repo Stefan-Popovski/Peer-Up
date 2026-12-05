@@ -170,10 +170,6 @@ export function BecomeMentorPage() {
 
             {/* Page Title */}
             <div className="text-center mb-10">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4 border border-primary/20">
-                <Award className="w-4 h-4" />
-                <span>{isMk ? 'Придружи се на тимот' : 'Join the team'}</span>
-              </div>
               <h1 className="text-3xl md:text-5xl font-extrabold text-dark mb-4">
                 {isMk ? (
                   <>Стани <span className="text-gradient">ментор</span>!</>
@@ -354,8 +350,8 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('education', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'пр. Студент на ФИНКИ, 2ра година / ПСУ Јахја Кемал'
-                            : 'e.g. FINKI student, 2nd year / Yahya Kemal High School'
+                            ? 'пр. Студент на ФИНКИ, 2ра година / СУГС „Орце Николов“'
+                            : 'e.g. FINKI student, 2nd year / SSHS “Orce Nikolov”'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
                       />

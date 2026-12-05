@@ -75,7 +75,7 @@ export function ReportPage() {
                 label="Тип на проблем"
                 required
                 options={[
-                  { value: 'behavior', label: 'Несоодветно однесување од ментор/ученик' },
+                  { value: 'behavior', label: 'Несоодветно однесување од ментор' },
                   { value: 'safety',   label: 'Безбедносна закана' },
                   { value: 'payment',  label: 'Проблем со плаќање' },
                   { value: 'other',    label: 'Друго' },
