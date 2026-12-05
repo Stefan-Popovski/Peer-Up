@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  Sparkles,
   ArrowRight,
   GraduationCap,
   Users,
@@ -16,7 +15,6 @@ import {
   Languages,
   Code,
   BookOpen,
-  Star,
 } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { MentorCard } from '../components/mentor/MentorCard'
@@ -311,88 +309,36 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen">
+
       {/* 1. HERO SECTION */}
       <section className="relative min-h-[92vh] pt-28 pb-20 overflow-hidden flex items-center bg-background">
         <div className="container mx-auto px-4 sm:px-6 relative z-10">
-          {/* Centered hero (single column, no example mentor card) */}
           <div className="max-w-4xl mx-auto text-center">
+            <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-dark leading-[1.1] mb-12 animate-fade-in-up">
+              {t('homeHeroTitle1')}{' '}
+              <span className="text-primary">{t('homeHeroTitle2')}</span>{' '}
+              {t('homeHeroTitle3')}
+            </h1>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-7xl font-extrabold text-dark leading-[1.1] mb-12 animate-fade-in-up">
-                {t('homeHeroTitle1')}{' '}
-                <span className="text-primary">{t('homeHeroTitle2')}</span>{' '}
-                {t('homeHeroTitle3')}
-              </h1>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up">
+              <Link to="/mentori">
+                <Button variant="default" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none">
+                  {t('homeFindMentor')}
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Button>
+              </Link>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start animate-fade-in-up">
-                <Link to="/mentori">
-                  <Button variant="default" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none">
-                    {t('homeFindMentor')}
-                    <ArrowRight className="w-5 h-5 ml-2" />
-                  </Button>
-                </Link>
-                <Link to="/stani-mentor-info">
-                  <Button variant="heroOutline" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none">
-                    <GraduationCap className="w-5 h-5 mr-2 text-primary" />
-                    {t('homeBecomeMentor')}
-                  </Button>
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Col: Mentor Card Preview */}
-            <div className="flex-1 relative animate-fade-in-up w-full max-w-md lg:max-w-none">
-              <div className="relative max-w-md mx-auto">
-                <div className="bg-card rounded-3xl p-6 sm:p-8 relative z-10 border border-border shadow-none">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center text-3xl shrink-0">
-                      👩‍🎓
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-dark text-lg truncate">
-                        Марија К.
-                      </h3>
-                      <p className="text-sm text-muted-foreground">
-                        Математика • Физика
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1 bg-accent/15 px-3 py-1.5 rounded-full border border-accent/30 shrink-0">
-                      <Star className="w-4 h-4 text-accent fill-accent" />
-                      <span className="text-sm font-bold text-dark">5.0</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    <span className="px-3 py-1 bg-primary/10 text-primary text-xs font-semibold rounded-full border border-primary/20">
-                      {isMk ? 'Државен натпревар' : 'National Olympiad'}
-                    </span>
-                    <span className="px-3 py-1 bg-green/15 text-green text-xs font-semibold rounded-full border border-green/30">
-                      {isMk ? '3+ години искуство' : '3+ years experience'}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-muted-foreground italic mb-6 leading-relaxed bg-muted p-3.5 rounded-xl border border-border">
-                    &ldquo;{isMk ? 'Математиката не мора да биде тешка! Заедно ќе ги совладаме сите концепти.' : 'Math doesn’t have to be hard! Together we will master all concepts.'}&rdquo;
-                  </p>
-
-                  <div className="flex items-center justify-between pt-2 border-t border-border">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-green animate-pulse" />
-                      <span className="text-xs font-semibold text-green">
-                        {isMk ? 'Онлајн сега' : 'Online now'}
-                      </span>
-                    </div>
-                    <Link to="/mentori">
-                      <Button variant="default" size="sm" className="shadow-none hover:shadow-none">
-                        {isMk ? 'Закажи час' : 'Book lesson'}
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+              <Link to="/stani-mentor-info">
+                <Button variant="heroOutline" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none">
+                  <GraduationCap className="w-5 h-5 mr-2 text-primary" />
+                  {t('homeBecomeMentor')}
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
       </section>
+
 
 
       {/* 4. HOW IT WORKS PREVIEW */}

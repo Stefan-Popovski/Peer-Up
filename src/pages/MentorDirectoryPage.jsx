@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Search, Clock, Sparkles, X, Users } from 'lucide-react'
+import { Search, Clock, X, Users } from 'lucide-react'
 import { MentorCard } from '../components/mentor/MentorCard'
 import { BookingModal } from '../components/mentor/BookingModal'
 import { Button } from '../components/ui/Button'

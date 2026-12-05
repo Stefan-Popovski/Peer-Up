@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { ArrowLeft, Star, Award, Trophy, BookOpen, Clock, Sparkles } from 'lucide-react'
+import { ArrowLeft, Star } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { BookingModal } from '../components/mentor/BookingModal'
 import { useLanguage } from '../context/LanguageContext'
