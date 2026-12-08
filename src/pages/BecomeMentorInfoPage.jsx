@@ -37,7 +37,7 @@ export function BecomeMentorInfoPage() {
     {
       title: isMk ? 'Развој на меки вештини' : 'Soft Skills Development',
       desc: isMk
-        ? 'Усовршете ги вашите вештини за комуникација, лидерство, презентирање и педагогија.'
+        ? 'Усоврши ги твоите вештини за комуникација, лидерство, презентирање и педагогија.'
         : 'Sharpen your communication, leadership, presentation, and teaching skills.',
     },
     {
@@ -117,7 +117,7 @@ export function BecomeMentorInfoPage() {
                 </div>
                 <div>
                   <h2 className="text-xl font-bold text-dark">
-                    {isMk ? 'Вашите придобивки' : 'Your Benefits'}
+                    {isMk ? 'Твоите придобивки' : 'Your Benefits'}
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     {isMk ? 'Што добивате како дел од PeerUp' : 'What you gain as part of PeerUp'}
@@ -207,7 +207,7 @@ export function BecomeMentorInfoPage() {
                 {isMk ? 'CV Искуство' : 'CV Experience'}
               </p>
               <p className="text-xs text-muted-foreground mt-1 font-medium">
-                {isMk ? 'За Вашата кариера' : 'For your career'}
+                {isMk ? 'За твојата кариера' : 'For your career'}
               </p>
             </div>
           </div>
@@ -224,9 +224,9 @@ export function BecomeMentorInfoPage() {
             </p>
             <Link to="/stani-mentor" className="inline-flex w-full max-w-full sm:w-auto">
               <Button
-                variant="default"
+                variant="secondary"
                 size="lg"
-                className="h-auto w-full max-w-full whitespace-normal rounded-2xl px-5 py-4 text-base text-center leading-tight shadow-none transition-transform hover:scale-105 sm:w-auto sm:px-10 sm:py-5 sm:text-lg font-extrabold inline-flex items-center gap-3 bg-primary hover:bg-primary-600 text-white"
+                className="h-auto w-full max-w-full whitespace-normal rounded-2xl px-5 py-4 text-base text-center leading-tight shadow-none transition-transform hover:scale-105 sm:w-auto sm:px-10 sm:py-5 sm:text-lg font-extrabold inline-flex items-center gap-3"
               >
                 <span>{isMk ? 'Аплицирај за ментор' : 'Apply to Become a Mentor'}</span>
                 <ArrowRight className="w-6 h-6 shrink-0" />

@@ -198,7 +198,7 @@ export function BecomeMentorPage() {
                   </h2>
                   <p className="text-muted-foreground max-w-md mx-auto text-base leading-relaxed">
                     {isMk
-                      ? 'Ти благодариме за интересот. Нашиот тим ќе ги разгледа Вашите информации и ќе Ве контактира во најкраток можен рок за следните чекори.'
+                      ? 'Ти благодариме за интересот. Нашиот тим ќе ги разгледа твоите информации и ќе Ве контактира во најкраток можен рок за следните чекори.'
                       : 'Thank you for your interest. Our team will review your details and contact you as soon as possible about the next steps.'}
                   </p>
                   <div className="pt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -278,7 +278,7 @@ export function BecomeMentorPage() {
                             <Info className="w-3.5 h-3.5 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
                             <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-64 p-2.5 bg-slate-900 text-slate-100 text-xs rounded-xl shadow-xl border border-slate-700/50 z-30 text-center leading-relaxed pointer-events-none">
                               {isMk
-                                ? 'Потребен ни е Вашиот датум на раѓање бидејќи мора да имате најмалку 16 години за да можете да потпишете договор за менторство со нас.'
+                                ? 'Потребен ни е твојот датум на раѓање бидејќи мора да имаш најмалку 16 години за да можеш да потпишеш договор за менторство со нас.'
                                 : 'We need your date of birth because you must be at least 16 years old to sign a mentorship agreement with us.'}
                               <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900" />
                             </div>
@@ -287,13 +287,12 @@ export function BecomeMentorPage() {
                         <input
                           id="birthDate"
                           name="birthDate"
-                          type="text"
+                          type="date"
                           required
-                          maxLength={10}
                           value={fields.birthDate}
                           onChange={(e) => setField('birthDate', e.target.value)}
-                          placeholder={isMk ? 'дд/мм/гг' : 'dd/mm/yy'}
-                          className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
+                          max={new Date().toISOString().split('T')[0]}
+                          className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all cursor-pointer"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -432,7 +431,7 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('achievements', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'Опишете ги Вашите академски достигнувања, учества на државни/меѓународни натпревари, олимпијади, сертификати или претходно искуство со предавање...'
+                            ? 'Опиши ги твоите академски достигнувања, учества на државни/меѓународни натпревари, олимпијади, сертификати или претходно искуство со предавање...'
                             : 'Describe your academic achievements, participation in national/international competitions, olympiads, certifications, or previous teaching experience...'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all resize-none"
@@ -453,7 +452,7 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('motivation', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'Кажи ни повеќе за Вашата мотивација и Вашиот пристап кон учењето...'
+                            ? 'Кажи ни повеќе за твојата мотивација и твојот пристап кон учењето...'
                             : 'Tell us more about your motivation and your approach to learning...'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all resize-none"

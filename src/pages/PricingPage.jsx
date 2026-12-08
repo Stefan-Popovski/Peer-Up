@@ -1,4 +1,3 @@
-import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, Sparkles, ShieldCheck } from 'lucide-react'
 import { Button } from '../components/ui/Button'
@@ -125,27 +124,6 @@ export function PricingPage() {
   //   },
   // ], [isMk])
 
-  const pricingFaqs = useMemo(() => [
-    {
-      q: isMk ? 'Како се врши плаќањето?' : 'How does payment work?',
-      a: isMk
-        ? 'Плаќањето се врши безбедно онлајн по потврдувањето на часот или при избор на месечен пакет. Податоците се заштитени со највисоко ниво на безбедност.'
-        : 'Payment is processed securely online upon confirming the session or choosing a monthly package. Your payment details are encrypted and fully protected.',
-    },
-    {
-      q: isMk ? 'Што доколку менторот не ми одговара?' : 'What if the mentor is not the right fit?',
-      a: isMk
-        ? 'Вашето задоволство е наш главен приоритет. Доколку по првиот час не сте задоволни, веднаш Ви овозможуваме бесплатен час со друг ментор или 100% рефундирање.'
-        : 'Your satisfaction is our top priority. If you are not satisfied after your first session, we immediately offer a free session with another mentor or a 100% refund.',
-    },
-    {
-      q: isMk ? 'Дали можам да го откажам пакетот?' : 'Can I cancel my package or membership?',
-      a: isMk
-        ? 'Да, пакетите немаат договорна обврска и може да се откажат во било кое време пред следниот месечен циклус.'
-        : 'Yes, packages have no contractual lock-in and can be cancelled at any time before the next billing cycle.',
-    },
-  ], [isMk])
-
   return (
     <div className="min-h-screen pt-24 pb-20">
       {/* Banner */}
@@ -256,31 +234,15 @@ export function PricingPage() {
         </div>
       </section>
 
-      {/* Pricing FAQ */}
+      {/* Contact banner */}
       <section className="py-16 container mx-auto px-4 sm:px-6 max-w-3xl">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl md:text-3xl font-bold text-dark mb-3">
-            {t('pricingFaqTitle')}
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            {t('pricingFaqSubtitle')}
-          </p>
+        <div className="rounded-3xl bg-primary/10 border border-primary/20 p-8 text-center max-w-2xl mx-auto shadow-sm">
+          <h3 className="text-lg font-bold text-dark mb-2">{t('faqNotFound')}</h3>
+          <p className="text-sm text-muted-foreground mb-5">{t('faqNotFoundDesc')}</p>
+          <Link to="/contact">
+            <Button variant="default">{t('faqContactUs')}</Button>
+          </Link>
         </div>
-
-
-        {/* here goes the go to contact page to aks questions */}
-        {/* <div className="space-y-4">
-          {pricingFaqs.map((faq, i) => (
-            <div key={i} className="bg-card rounded-2xl p-6 border border-border shadow-soft">
-              <h4 className="font-bold text-dark text-base mb-2">
-                {faq.q}
-              </h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {faq.a}
-              </p>
-            </div>
-          ))}
-        </div> */}
       </section>
     </div>
   )

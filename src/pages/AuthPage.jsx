@@ -13,12 +13,14 @@ export default function AuthPage() {
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
 
   const { signIn, signUp, checkIsAdmin } = useAuth()
   const { t } = useLanguage()
   const navigate = useNavigate()
+  const passwordsDoNotMatch = mode === 'signup' && confirmPassword.length > 0 && password !== confirmPassword
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -26,6 +28,10 @@ export default function AuthPage() {
     setMsg(null)
     try {
       if (mode === 'signup') {
+        if (password !== confirmPassword) {
+          setBusy(false)
+          return
+        }
         const { error } = await signUp({ email, password, fullName, role: 'student' })
         if (error) throw error
         setMsg({ type: 'ok', text: 'Check your email to confirm your account, then sign in.' })
@@ -121,8 +127,30 @@ export default function AuthPage() {
               required
               minLength={6}
               className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
-            />
-          </div>
+              />
+            </div>
+
+          {mode === 'signup' && (
+            <div>
+              <label className="block text-xs font-semibold text-dark mb-1">
+                {t('confirmPassword')}
+              </label>
+              <input
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder={t('confirmPassword')}
+                required
+                minLength={6}
+                className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
+              />
+              {passwordsDoNotMatch && (
+                <p className="mt-1.5 text-xs font-medium text-red-500">
+                  {t('passwordsDoNotMatch')}
+                </p>
+              )}
+            </div>
+          )}
 
           <Button
             type="submit"

@@ -3,10 +3,9 @@ import { useLanguage } from '../context/LanguageContext.jsx'
 import ThemeToggle from './Themetoggle.jsx'
 import LanguageToggle from './Languagetoggle.jsx'
 import { Link } from 'react-router-dom'
-import { Button } from './ui/Button'
+import LogoutButton from './LogoutButton'
 
 export default function DashboardHeader({ roleLabel, name }) {
-  const { signOut } = useAuth()
   const { t } = useLanguage()
   return (
     <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-lg border-b border-border">
@@ -20,14 +19,9 @@ export default function DashboardHeader({ roleLabel, name }) {
           </span>
           <ThemeToggle />
           <LanguageToggle />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={signOut}
+          <LogoutButton
             className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-4"
-          >
-            {t('signOut')}
-          </Button>
+          />
         </div>
       </div>
     </header>

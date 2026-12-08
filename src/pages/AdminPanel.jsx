@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
 import ThemeToggle from '../components/Themetoggle.jsx'
 import LanguageToggle from '../components/Languagetoggle.jsx'
 import { Button } from '../components/ui/Button'
-import { ShieldCheck, Check, X, UserPlus, AlertCircle } from 'lucide-react'
+import LogoutButton from '../components/LogoutButton'
+import { ShieldCheck, Check, X, UserPlus, AlertCircle, Menu, X as CloseIcon } from 'lucide-react'
 
 export default function AdminPanel() {
-  const { signOut } = useAuth()
   const { t, formatSlot } = useLanguage()
   const [pending, setPending] = useState([])
   const [allSessions, setAllSessions] = useState([])
@@ -18,6 +17,7 @@ export default function AdminPanel() {
   const [newAdminEmail, setNewAdminEmail] = useState('')
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   const load = async () => {
     const [{ data: sessions }, { data: adminList }, { data: applications }] = await Promise.all([
@@ -50,6 +50,17 @@ export default function AdminPanel() {
     load()
   }, [])
 
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileOpen])
+
   const setStatus = async (session, status) => {
     await supabase.from('sessions').update({ status }).eq('id', session.id)
     if (status === 'denied' && session.availability_id) {
@@ -77,7 +88,7 @@ export default function AdminPanel() {
     <div className="min-h-screen bg-background">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-lg border-b border-border">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link to="/" className="flex items-center gap-2" aria-label="PeerUp">
               <img src="/logo.svg" alt="PeerUp Logo" className="h-16 w-auto object-contain" />
@@ -87,29 +98,55 @@ export default function AdminPanel() {
               Admin
             </span>
           </div>
-          <div className="flex items-center gap-2">
-            <Link to="/student">
-              <Button variant="ghost" size="sm" className="font-semibold text-muted-foreground hover:text-foreground">
+          <div className="hidden lg:flex w-full sm:w-auto flex-wrap items-center justify-start sm:justify-end gap-2">
+            <Link to="/student" className="min-w-0">
+              <Button variant="ghost" size="sm" className="max-w-full font-semibold text-muted-foreground hover:text-foreground">
                 {t('studentPanel')}
               </Button>
             </Link>
-            <Link to="/mentor">
-              <Button variant="ghost" size="sm" className="font-semibold text-muted-foreground hover:text-foreground">
+            <Link to="/mentor" className="min-w-0">
+              <Button variant="ghost" size="sm" className="max-w-full font-semibold text-muted-foreground hover:text-foreground">
                 {t('mentorPanel')}
               </Button>
             </Link>
             <ThemeToggle />
             <LanguageToggle />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={signOut}
+            <LogoutButton
               className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-4"
-            >
-              {t('signOut')}
-            </Button>
+            />
           </div>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="lg:hidden p-2 text-foreground hover:text-primary rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            aria-label={mobileOpen ? 'Close admin menu' : 'Open admin menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="admin-mobile-navigation"
+          >
+            {mobileOpen ? <CloseIcon className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
         </div>
+        {mobileOpen && (
+          <div id="admin-mobile-navigation" className="lg:hidden border-t border-border bg-card/95 px-4 py-4 shadow-lg">
+            <div className="max-w-5xl mx-auto flex flex-col gap-2">
+              <Link to="/student" onClick={() => setMobileOpen(false)}>
+                <Button variant="ghost" size="sm" className="w-full justify-center font-semibold text-muted-foreground hover:text-foreground">
+                  {t('studentPanel')}
+                </Button>
+              </Link>
+              <Link to="/mentor" onClick={() => setMobileOpen(false)}>
+                <Button variant="ghost" size="sm" className="w-full justify-center font-semibold text-muted-foreground hover:text-foreground">
+                  {t('mentorPanel')}
+                </Button>
+              </Link>
+              <div className="flex items-center justify-center gap-3 border-t border-border pt-3 mt-1">
+                <ThemeToggle />
+                <LanguageToggle />
+              </div>
+              <LogoutButton className="w-full justify-center border border-border rounded-full px-4" />
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Main Container */}
@@ -133,7 +170,7 @@ export default function AdminPanel() {
                 .filter((a) => a.status === 'pending')
                 .map((a) => (
                   <div key={a.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1 break-words">
                       <p className="text-sm font-bold text-dark">
                         {a.first_name || a.full_name} {a.last_name || ''} — <span className="text-muted-foreground font-normal">{a.email}</span> — <span className="text-muted-foreground font-normal">{a.phone}</span>
                       </p>
@@ -199,7 +236,7 @@ export default function AdminPanel() {
             <div className="space-y-3">
               {pending.map((s) => (
                 <div key={s.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex items-center justify-between flex-wrap gap-4">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-bold text-dark">
                       {s.subjects?.name} — <span className="font-normal text-muted-foreground">{s.learner?.full_name} ({s.learner?.email})</span> with <span className="font-normal text-muted-foreground">{s.teacher?.full_name} ({s.teacher?.email})</span>
                     </p>
@@ -243,8 +280,8 @@ export default function AdminPanel() {
               <p className="text-sm text-muted-foreground">{t('nothingYetBook')}</p>
             ) : (
               allSessions.map((s) => (
-                <div key={s.id} className="py-3 flex items-center justify-between text-sm">
-                  <span className="font-medium text-dark">
+                  <div key={s.id} className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+                  <span className="min-w-0 break-words font-medium text-dark">
                     {s.subjects?.name} — <span className="text-muted-foreground font-normal">{s.learner?.full_name} → {s.teacher?.full_name}</span>
                   </span>
                   <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold border border-primary/20">
@@ -272,7 +309,7 @@ export default function AdminPanel() {
               ))}
             </ul>
 
-            <form onSubmit={addAdmin} className="flex gap-2">
+            <form onSubmit={addAdmin} className="flex flex-col sm:flex-row gap-2">
               <input
                 type="email"
                 value={newAdminEmail}
@@ -281,7 +318,7 @@ export default function AdminPanel() {
                 required
                 className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all flex-1"
               />
-              <Button type="submit" variant="default" size="sm" className="gap-1.5 font-bold">
+              <Button type="submit" variant="default" size="sm" className="w-full sm:w-auto gap-1.5 font-bold">
                 <UserPlus className="w-4 h-4" />
                 Add admin
               </Button>

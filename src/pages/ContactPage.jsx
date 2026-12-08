@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, CheckCircle2, ShieldAlert, Send, Sparkles } from 'lucide-react'
+import { Mail, Phone, CheckCircle2, ShieldAlert, Send, Sparkles } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 
@@ -124,6 +124,18 @@ export function ContactPage() {
                 <p className="text-xs text-muted-foreground font-semibold">{t('contactEmailDirectLabel')}</p>
                 <a href="mailto:contact@peerup.mk" className="text-base font-bold text-dark hover:text-primary transition-colors">
                   info@peerup.mk
+                </a>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-3xl p-6 border border-border shadow-soft flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                <Phone className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground font-semibold">{t('contactPhoneDirectLabel')}</p>
+                <a href="tel:+38978278563" className="text-base font-bold text-dark hover:text-primary transition-colors">
+                  +389 78 278 563
                 </a>
               </div>
             </div>

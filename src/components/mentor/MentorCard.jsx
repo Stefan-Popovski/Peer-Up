@@ -56,8 +56,8 @@ export function MentorCard({ mentor, onBook, className = '' }) {
       </div>
 
       <div>
-        {/* Price & Availability */}
-        <div className="flex items-center justify-between mb-4 pt-3 border-t border-border/60">
+        {/* Availability */}
+        <div className="flex items-center mb-4 pt-3 border-t border-border/60">
           <div className="flex items-center gap-1.5">
             <Clock className="w-4 h-4 text-muted-foreground" />
             <span
@@ -68,15 +68,11 @@ export function MentorCard({ mentor, onBook, className = '' }) {
               {mentor.available ? 'Достапен' : 'Зафатен'}
             </span>
           </div>
-          <p className="text-lg font-bold text-dark">
-            €{mentor.price}
-            <span className="text-xs text-muted-foreground font-normal">/час</span>
-          </p>
         </div>
 
         {/* Action Button */}
         <Button
-          variant={mentor.available ? 'default' : 'outline'}
+          variant={mentor.available ? 'secondary' : 'outline'}
           size="default"
           className="w-full"
           disabled={!mentor.available}

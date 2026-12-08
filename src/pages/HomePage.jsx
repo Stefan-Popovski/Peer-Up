@@ -6,7 +6,7 @@ import {
   Users,
   CheckCircle2,
   Clock,
-  ChevronDown,
+  ShieldCheck,
   Calculator,
   Atom,
   FlaskConical,
@@ -113,11 +113,9 @@ export function HomePage() {
   const { t, language } = useLanguage()
   const isMk = language !== 'en'
 
-  const [selectedSubject, setSelectedSubject] = useState('Сите')
-  const [selectedPrice, setSelectedPrice] = useState('all')
+  const [selectedSubject, setSelectedSubject] = useState('all')
   const [onlyAvailable, setOnlyAvailable] = useState(false)
   const [bookingMentor, setBookingMentor] = useState(null)
-  const [openFaqIndex, setOpenFaqIndex] = useState(null)
 
   const [supabaseMentors, setSupabaseMentors] = useState([])
   const [loadingMentors, setLoadingMentors] = useState(true)
@@ -190,26 +188,26 @@ export function HomePage() {
   }, [isMk])
 
   const SUBJECT_LIST = [
-    t('homeMentorsPriceAll'),
-    'Математика',
-    'Физика',
-    'Хемија',
-    'Биологија',
-    'Англиски',
-    'Германски',
-    'Програмирање',
-    'Историја',
+    { value: 'all', label: t('homeMentorsPriceAll') },
+    { value: 'Математика', label: isMk ? 'Математика' : 'Mathematics' },
+    { value: 'Физика', label: isMk ? 'Физика' : 'Physics' },
+    { value: 'Хемија', label: isMk ? 'Хемија' : 'Chemistry' },
+    { value: 'Биологија', label: isMk ? 'Биологија' : 'Biology' },
+    { value: 'Англиски', label: isMk ? 'Англиски' : 'English' },
+    { value: 'Германски', label: isMk ? 'Германски' : 'German' },
+    { value: 'Програмирање', label: isMk ? 'Програмирање' : 'Programming' },
+    { value: 'Историја', label: isMk ? 'Историја' : 'History' },
   ]
 
   const SUBJECT_CARDS = [
-    { key: 'math', name: 'Математика', icon: Calculator, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'physics', name: 'Физика', icon: Atom, color: 'bg-accent/20 text-dark border border-accent/30' },
-    { key: 'chemistry', name: 'Хемија', icon: FlaskConical, color: 'bg-green/15 text-green border border-green/30' },
-    { key: 'biology', name: 'Биологија', icon: Dna, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'english', name: 'Англиски', icon: Globe, color: 'bg-accent/20 text-dark border border-accent/30' },
-    { key: 'german', name: 'Германски', icon: Languages, color: 'bg-green/15 text-green border border-green/30' },
-    { key: 'programming', name: 'Програмирање', icon: Code, color: 'bg-primary/10 text-primary border border-primary/20' },
-    { key: 'history', name: 'Историја', icon: BookOpen, color: 'bg-dark/10 text-dark border border-dark/20' },
+    { key: 'math', value: 'Математика', name: isMk ? 'Математика' : 'Mathematics', icon: Calculator, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'physics', value: 'Физика', name: isMk ? 'Физика' : 'Physics', icon: Atom, color: 'bg-accent/20 text-dark border border-accent/30' },
+    { key: 'chemistry', value: 'Хемија', name: isMk ? 'Хемија' : 'Chemistry', icon: FlaskConical, color: 'bg-green/15 text-green border border-green/30' },
+    { key: 'biology', value: 'Биологија', name: isMk ? 'Биологија' : 'Biology', icon: Dna, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'english', value: 'Англиски', name: isMk ? 'Англиски јазик' : 'English Language', icon: Globe, color: 'bg-accent/20 text-dark border border-accent/30' },
+    { key: 'german', value: 'Германски', name: isMk ? 'Германски јазик' : 'German Language', icon: Languages, color: 'bg-green/15 text-green border border-green/30' },
+    { key: 'programming', value: 'Програмирање', name: isMk ? 'Програмирање' : 'Programming', icon: Code, color: 'bg-primary/10 text-primary border border-primary/20' },
+    { key: 'history', value: 'Историја', name: isMk ? 'Историја' : 'History', icon: BookOpen, color: 'bg-dark/10 text-dark border border-dark/20' },
   ]
 
   const HOW_STEPS = [
@@ -249,12 +247,6 @@ export function HomePage() {
         : 'Our mentors are carefully evaluated high school and university students, competition participants, or students with proven experience. Every mentor passes an evaluation process before teaching.',
     },
     {
-      question: isMk ? 'Колку чини еден час?' : 'How much does a session cost?',
-      answer: isMk
-        ? 'Цената е 400-700 денари по час. Ова е поевтино од традиционалните приватни часови, а квалитетот е загарантиран преку нашиот систем на оценување.'
-        : 'The price is €6-€10 per hour. This is more affordable than traditional private tutoring, with quality backed by our rating system.',
-    },
-    {
       question: isMk ? 'Како се одржуваат часовите?' : 'How are lessons held?',
       answer: isMk
         ? 'Сите часови се одржуваат онлајн преку Google Meet. По закажувањето, добиваш линк за видео повик, отстранувајќи ја обврската за патување до менторот и назад.'
@@ -263,7 +255,7 @@ export function HomePage() {
     {
       question: isMk ? 'Можам ли да го сменам менторот?' : 'Can I change my mentor?',
       answer: isMk
-        ? 'Да, апсолутно! Ако сметаш дека друг ментор би бил подобар за тебе, слободно можеш да закажеш час со друг ментор. Нашата цел е да најдеш соодветен ментор за Вашите образовни потреби и цели.'
+        ? 'Да, апсолутно! Ако сметаш дека друг ментор би бил подобар за тебе, слободно можеш да закажеш час со друг ментор. Нашата цел е да најдеш соодветен ментор за твоите образовни потреби и цели.'
         : 'Yes, absolutely! If you feel another mentor would suit you better, you are free to book with anyone else.',
     },
     {
@@ -297,13 +289,10 @@ export function HomePage() {
   ]
 
   const homeMentors = supabaseMentors.filter((m) => {
-    if (selectedSubject !== 'Сите' && selectedSubject !== 'All' && !m.subjects.some((s) => s.toLowerCase().includes(selectedSubject.toLowerCase()))) {
+    if (selectedSubject !== 'all' && !m.subjects.some((s) => s.toLowerCase().includes(selectedSubject.toLowerCase()))) {
       return false
     }
     if (onlyAvailable && !m.available) return false
-    if (selectedPrice === 'low' && m.price > 9) return false
-    if (selectedPrice === 'mid' && (m.price < 10 || m.price > 12)) return false
-    if (selectedPrice === 'high' && m.price <= 12) return false
     return true
   }).slice(0, 8)
 
@@ -329,12 +318,26 @@ export function HomePage() {
               </Link>
 
               <Link to="/stani-mentor-info">
-                <Button variant="heroOutline" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none">
-                  <GraduationCap className="w-5 h-5 mr-2 text-primary" />
+                <Button variant="heroOutline" size="lg" className="w-full sm:w-auto shadow-none hover:shadow-none border-green/50 text-green hover:border-green hover:bg-green/10">
+                  <GraduationCap className="w-5 h-5 mr-2 text-green" />
                   {t('homeBecomeMentor')}
                 </Button>
               </Link>
             </div>
+
+            {/* Short trust points */}
+            <ul className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground animate-fade-in-up">
+              {[
+                { Icon: ShieldCheck, label: isMk ? 'Проверени ментори' : 'Verified mentors' },
+                { Icon: Users, label: isMk ? 'Учење од врсници' : 'Learn from peers' },
+                { Icon: Clock, label: isMk ? 'Онлајн часови преку Google Meet' : 'Online lessons on Google Meet' },
+              ].map(({ Icon, label }) => (
+                <li key={label} className="inline-flex items-center gap-2">
+                  <Icon className="w-4 h-4 text-primary" />
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -393,19 +396,29 @@ export function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-6xl mx-auto mb-12">
+          <div className="subject-bubble-cluster max-w-5xl mx-auto" aria-label={isMk ? 'Предмети и области' : 'Subjects and areas'}>
+            <svg className="subject-bubble-cluster__connections" viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M13 31 C27 14, 35 12, 46 18 S66 16, 82 30" />
+              <path d="M18 54 C31 42, 39 31, 48 22 S65 42, 84 54" />
+              <path d="M12 56 C30 65, 44 62, 57 56 S73 51, 84 54" />
+              <circle cx="49" cy="34" r="1.3" />
+              <circle cx="68" cy="27" r="1" />
+              <circle cx="31" cy="47" r="0.9" />
+            </svg>
             {SUBJECT_CARDS.map((item) => {
               const Icon = item.icon
               return (
                 <button
                   key={item.key}
-                  onClick={() => navigate(`/mentori?subject=${encodeURIComponent(item.name)}`)}
-                  className="bg-card rounded-2xl p-5 sm:p-6 shadow-soft hover:shadow-hover border border-border transition-all duration-300 hover:-translate-y-1 text-left cursor-pointer group"
+                  onClick={() => navigate(`/mentori?subject=${encodeURIComponent(item.value)}`)}
+                  className={`subject-bubble subject-bubble--${item.key} group flex flex-col items-center justify-center rounded-full border px-3 text-center cursor-pointer focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                 >
-                  <div className={`w-12 h-12 rounded-xl ${item.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    <Icon className="w-6 h-6" />
+                  <span className="subject-bubble__micro subject-bubble__micro--one" aria-hidden="true" />
+                  <span className="subject-bubble__micro subject-bubble__micro--two" aria-hidden="true" />
+                  <div className={`mb-3 flex h-11 w-11 items-center justify-center rounded-full ${item.color} transition-transform duration-300 group-hover:scale-105`}>
+                    <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="font-bold text-dark text-base mb-1 group-hover:text-primary transition-colors">
+                  <h3 className="text-sm font-bold leading-tight text-dark transition-colors group-hover:text-primary sm:text-base">
                     {item.name}
                   </h3>
                 </button>
@@ -433,54 +446,41 @@ export function HomePage() {
             <div className="flex flex-wrap gap-1.5">
               {SUBJECT_LIST.slice(0, 6).map((s) => (
                 <button
-                  key={s}
-                  onClick={() => setSelectedSubject(s)}
+                  key={s.value}
+                  onClick={() => setSelectedSubject(s.value)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${
-                    selectedSubject === s
+                    selectedSubject === s.value
                       ? 'bg-primary text-white shadow-sm ring-1 ring-primary'
                       : 'bg-muted text-dark hover:bg-primary/10'
                   }`}
                 >
-                  {s}
+                  {s.label}
                 </button>
               ))}
             </div>
 
-            {/* Price filter */}
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-muted-foreground">{t('homeMentorsPriceLabel')}</span>
-              {[
-                { v: 'all', l: t('homeMentorsPriceAll') },
-                { v: 'low', l: '≤€9' },
-                { v: 'mid', l: '€10-12' },
-                { v: 'high', l: '>€12' },
-              ].map((p) => (
-                <button
-                  key={p.v}
-                  onClick={() => setSelectedPrice(p.v)}
-                  className={`px-2.5 py-1 text-xs rounded-lg transition-colors cursor-pointer ${
-                    selectedPrice === p.v
-                      ? 'bg-green text-white font-semibold'
-                      : 'bg-muted text-dark hover:bg-green/10'
-                  }`}
-                >
-                  {p.l}
-                </button>
-              ))}
-            </div>
+            <div className="flex flex-wrap items-center gap-2 ml-auto">
+              {/* Prices are intentionally not selectable on the homepage. */}
+              <button
+                type="button"
+                className="px-2.5 py-1 text-xs rounded-lg bg-green text-white font-semibold"
+              >
+                {t('homeMentorsPriceAll')}
+              </button>
 
-            {/* Availability */}
-            <button
-              onClick={() => setOnlyAvailable(!onlyAvailable)}
-              className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
-                onlyAvailable
-                  ? 'bg-green/20 text-green border border-green/30'
-                  : 'bg-muted text-dark hover:bg-muted/80'
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {t('homeMentorsOnlyAvailable')}
-            </button>
+              {/* Availability */}
+              <button
+                onClick={() => setOnlyAvailable(!onlyAvailable)}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                  onlyAvailable
+                    ? 'bg-green/20 text-green border border-green/30'
+                    : 'bg-muted text-dark hover:bg-muted/80'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {t('homeMentorsOnlyAvailable')}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -500,8 +500,8 @@ export function HomePage() {
             ))}
           </div>
         ) : (
-          <div className="bg-card rounded-3xl p-8 sm:p-12 border border-border text-center max-w-lg mx-auto mb-12 shadow-soft">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 border border-primary/20">
+          <div className="text-center max-w-lg mx-auto mb-12">
+            <div className="w-16 h-16 rounded-full bg-primary/10 text-primary flex items-center justify-center mx-auto mb-4 border border-primary/20">
               <Users className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold text-dark mb-2">
@@ -514,8 +514,7 @@ export function HomePage() {
               variant="outline"
               size="sm"
               onClick={() => {
-                setSelectedSubject(t('homeMentorsPriceAll'))
-                setSelectedPrice('all')
+                setSelectedSubject('all')
                 setOnlyAvailable(false)
               }}
             >
@@ -534,41 +533,14 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 8. FAQ ACCORDION */}
+      {/* 8. FAQ CONTACT */}
       <section className="py-20 container mx-auto px-4 sm:px-6 max-w-4xl">
-        <div className="text-center mb-14">
-          <h2 className="text-3xl md:text-5xl font-extrabold text-dark mb-3">
-            {t('homeFaqTitle')}
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {FAQ_ITEMS.map((faq, idx) => {
-            const isOpen = openFaqIndex === idx
-            return (
-              <div
-                key={idx}
-                className="bg-card rounded-2xl border border-border overflow-hidden shadow-soft transition-all"
-              >
-                <button
-                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 font-semibold text-dark text-sm sm:text-base hover:text-primary transition-colors cursor-pointer"
-                >
-                  <span>{faq.question}</span>
-                  <ChevronDown
-                    className={`w-5 h-5 text-muted-foreground shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-primary' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-sm text-dark/80 leading-relaxed border-t border-border bg-muted/40 animate-fade-in-up">
-                    {faq.answer}
-                  </div>
-                )}
-              </div>
-            )
-          })}
+        <div className="rounded-3xl bg-primary/10 border border-primary/20 p-8 text-center max-w-2xl mx-auto shadow-sm">
+          <h3 className="text-lg font-bold text-dark mb-2">{t('faqNotFound')}</h3>
+          <p className="text-sm text-muted-foreground mb-5">{t('faqNotFoundDesc')}</p>
+          <Link to="/contact">
+            <Button variant="default">{t('faqContactUs')}</Button>
+          </Link>
         </div>
       </section>
 
@@ -592,15 +564,7 @@ export function HomePage() {
                 {t('homeCtaSubtitle')}
               </p>
 
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-8 text-center">
-                <div className="bg-white/10 dark:bg-slate-900/70 backdrop-blur-sm p-2.5 sm:p-3.5 rounded-2xl border border-white/20 dark:border-slate-700/50 flex flex-col items-center justify-center min-w-0">
-                  <div className="text-xs sm:text-base md:text-md font-bold text-white dark:text-slate-100 truncate max-w-full">
-                    {t('homeCtaBox1Title')}
-                  </div>
-                  <div className="text-[10px] sm:text-xs text-white/80 dark:text-slate-400 mt-0.5">
-                    {t('homeCtaBox1Desc')}
-                  </div>
-                </div>
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-8 text-center max-w-md">
                 <div className="bg-white/10 dark:bg-slate-900/70 backdrop-blur-sm p-2.5 sm:p-3.5 rounded-2xl border border-white/20 dark:border-slate-700/50 flex flex-col items-center justify-center min-w-0">
                   <div className="text-xs sm:text-base md:text-md font-bold text-white dark:text-slate-100 truncate max-w-full">
                     {t('homeCtaBox2Title')}

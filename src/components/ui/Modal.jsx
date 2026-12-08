@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
@@ -38,8 +39,9 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
 
   if (!isOpen) return null
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center p-4" role="presentation">
+  return createPortal(
+    (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       <div className="absolute inset-0 bg-[#071b3a]/70 dark:bg-slate-950/80 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
@@ -67,5 +69,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
         <div className="px-6 py-5 text-foreground">{children}</div>
       </div>
     </div>
+    ),
+    document.body
   )
 }

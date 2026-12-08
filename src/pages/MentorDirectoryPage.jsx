@@ -7,12 +7,28 @@ import { Button } from '../components/ui/Button'
 import { useLanguage } from '../context/LanguageContext'
 import { supabase } from '../lib/supabase'
 
+const SUBJECT_LABELS = {
+  'Математика': 'Mathematics',
+  'Физика': 'Physics',
+  'Хемија': 'Chemistry',
+  'Биологија': 'Biology',
+  'Англиски': 'English',
+  'Германски': 'German',
+  'Програмирање': 'Programming',
+  'Историја': 'History',
+}
+
+const SUBJECT_VALUES_BY_LABEL = Object.fromEntries(
+  Object.entries(SUBJECT_LABELS).map(([value, label]) => [label, value])
+)
+
 export function MentorDirectoryPage() {
   const { t, language } = useLanguage()
   const isMk = language !== 'en'
 
   const [searchParams, setSearchParams] = useSearchParams()
-  const initialSubject = searchParams.get('subject') || (isMk ? 'Сите' : 'All')
+  const initialSubjectParam = searchParams.get('subject')
+  const initialSubject = SUBJECT_VALUES_BY_LABEL[initialSubjectParam] || initialSubjectParam || 'all'
 
   const [selectedSubject, setSelectedSubject] = useState(initialSubject)
   const [selectedPrice, setSelectedPrice] = useState('all')
@@ -91,15 +107,11 @@ export function MentorDirectoryPage() {
   }, [isMk])
 
   const SUBJECT_LIST = [
-    isMk ? 'Сите' : 'All',
-    'Математика',
-    'Физика',
-    'Хемија',
-    'Биологија',
-    'Англиски',
-    'Германски',
-    'Програмирање',
-    'Историја',
+    { value: 'all', label: isMk ? 'Сите' : 'All' },
+    ...Object.entries(SUBJECT_LABELS).map(([value, englishLabel]) => ({
+      value,
+      label: isMk ? value : englishLabel,
+    })),
   ]
 
   const PRICE_FILTERS = [
@@ -109,8 +121,6 @@ export function MentorDirectoryPage() {
   const SORT_OPTIONS = [
     { value: 'rating', label: isMk ? 'Највисока оценка' : 'Highest rating' },
     { value: 'reviews', label: isMk ? 'Најмногу рецензии' : 'Most reviews' },
-    { value: 'price_asc', label: isMk ? 'Цена: најниска' : 'Price: low to high' },
-    { value: 'price_desc', label: isMk ? 'Цена: највисока' : 'Price: high to low' },
   ]
 
   const filteredMentors = useMemo(() => {
@@ -118,8 +128,7 @@ export function MentorDirectoryPage() {
       .filter((m) => {
         // Subject match
         if (
-          selectedSubject !== 'Сите' &&
-          selectedSubject !== 'All' &&
+          selectedSubject !== 'all' &&
           !m.subjects.some((s) => s.toLowerCase().includes(selectedSubject.toLowerCase()))
         ) {
           return false
@@ -129,11 +138,6 @@ export function MentorDirectoryPage() {
         if (onlyAvailable && !m.available) {
           return false
         }
-
-        // Price match
-        if (selectedPrice === 'low' && m.price > 9) return false
-        if (selectedPrice === 'mid' && (m.price < 10 || m.price > 12)) return false
-        if (selectedPrice === 'high' && m.price <= 12) return false
 
         // Search match
         if (searchQuery.trim()) {
@@ -149,14 +153,12 @@ export function MentorDirectoryPage() {
       .sort((a, b) => {
         if (sortBy === 'rating') return b.rating - a.rating
         if (sortBy === 'reviews') return b.reviews - a.reviews
-        if (sortBy === 'price_asc') return a.price - b.price
-        if (sortBy === 'price_desc') return b.price - a.price
         return 0
       })
   }, [supabaseMentors, selectedSubject, selectedPrice, sortBy, onlyAvailable, searchQuery])
 
   const handleResetFilters = () => {
-    setSelectedSubject(isMk ? 'Сите' : 'All')
+    setSelectedSubject('all')
     setSelectedPrice('all')
     setSortBy('rating')
     setOnlyAvailable(false)
@@ -165,7 +167,7 @@ export function MentorDirectoryPage() {
   }
 
   const isFilterActive =
-    (selectedSubject !== 'Сите' && selectedSubject !== 'All') ||
+    selectedSubject !== 'all' ||
     selectedPrice !== 'all' ||
     onlyAvailable ||
     searchQuery.trim() !== ''
@@ -223,14 +225,14 @@ export function MentorDirectoryPage() {
             </label>
             <div className="flex flex-wrap gap-2">
               {SUBJECT_LIST.map((subj) => {
-                const isActive = selectedSubject === subj
+                const isActive = selectedSubject === subj.value
                 return (
                   <button
-                    key={subj}
+                    key={subj.value}
                     onClick={() => {
-                      setSelectedSubject(subj)
-                      if (subj !== 'Сите' && subj !== 'All') {
-                        setSearchParams({ subject: subj })
+                      setSelectedSubject(subj.value)
+                      if (subj.value !== 'all') {
+                        setSearchParams({ subject: subj.value })
                       } else {
                         setSearchParams({})
                       }
@@ -241,7 +243,7 @@ export function MentorDirectoryPage() {
                         : 'bg-muted text-dark hover:bg-primary/10'
                     }`}
                   >
-                    {subj}
+                    {subj.label}
                   </button>
                 )
               })}
@@ -249,9 +251,9 @@ export function MentorDirectoryPage() {
           </div>
 
           {/* Secondary filter row */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
+          <div className="flex flex-col gap-4 pt-4 border-t border-border sm:flex-row sm:items-center sm:justify-between">
             {/* Price pills */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <span className="text-xs font-semibold text-muted-foreground">
                 {t('homeMentorsPriceLabel')}
               </span>
@@ -272,36 +274,38 @@ export function MentorDirectoryPage() {
               </div>
             </div>
 
-            {/* Sort Dropdown */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-muted-foreground">
-                {isMk ? 'Подреди:' : 'Sort by:'}
-              </span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="bg-muted text-dark text-xs rounded-lg px-2.5 py-1.5 border border-border outline-none focus:ring-1 focus:ring-accent cursor-pointer"
-              >
-                {SORT_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+              {/* Sort Dropdown */}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  {isMk ? 'Подреди:' : 'Sort by:'}
+                </span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="bg-muted text-dark text-xs rounded-lg px-2.5 py-1.5 border border-border outline-none focus:ring-1 focus:ring-accent cursor-pointer"
+                >
+                  {SORT_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            {/* Availability toggle */}
-            <button
-              onClick={() => setOnlyAvailable(!onlyAvailable)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
-                onlyAvailable
-                  ? 'bg-green/20 text-green border border-green/30'
-                  : 'bg-muted text-dark hover:bg-muted/80'
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              {t('homeMentorsOnlyAvailable')}
-            </button>
+              {/* Availability toggle */}
+              <button
+                onClick={() => setOnlyAvailable(!onlyAvailable)}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
+                  onlyAvailable
+                    ? 'bg-green/20 text-green border border-green/30'
+                    : 'bg-muted text-dark hover:bg-muted/80'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                {t('homeMentorsOnlyAvailable')}
+              </button>
+            </div>
           </div>
 
           {/* Counts & Reset */}
