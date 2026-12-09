@@ -94,7 +94,7 @@ export function TermsPage() {
         </p>
 
         <p>
-          <strong>За малолетници:</strong> Ученици помлади од 18 години мора
+          <strong>Сите ученици</strong> мора
           да имаат согласност од родител или старател за креирање профил и
           извршување на плаќања.
         </p>
@@ -207,7 +207,7 @@ export function PrivacyPage() {
         <p>
           Имате право да побарате пристап до вашите податоци, нивна исправка
           или целосно бришење на вашиот профил. За овие барања, контактирајте
-          нè на <strong>info@peerup.mk</strong>.
+          нè на <strong>info@peerup.mk</strong> или на <strong>+389 78 278 563</strong>.
         </p>
       </LegalSection>
     </LegalPage>

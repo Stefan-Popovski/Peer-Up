@@ -32,7 +32,7 @@ export function ReportPage() {
           </div>
           <h1 className="text-3xl font-extrabold text-white md:text-4xl">Пријави проблем</h1>
           <p className="mt-4 text-slate-300 max-w-xl mx-auto text-sm md:text-base leading-relaxed">
-            Сите пријави ги сфаќаме сериозно. Вашата пријава е строго доверлива и ќе биде итно разгледана од нашиот тим за безбедност.
+            Сите пријави ги сфаќаме сериозно. Твојата пријава е строго доверлива и ќе биде итно разгледана од нашиот тим за безбедност.
           </p>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function ReportPage() {
                 label="Тип на проблем"
                 required
                 options={[
-                  { value: 'behavior', label: 'Несоодветно однесување од ментор/ученик' },
+                  { value: 'behavior', label: 'Несоодветно однесување од ментор' },
                   { value: 'safety',   label: 'Безбедносна закана' },
                   { value: 'payment',  label: 'Проблем со плаќање' },
                   { value: 'other',    label: 'Друго' },

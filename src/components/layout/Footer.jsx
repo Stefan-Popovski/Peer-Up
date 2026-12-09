@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Mail, ArrowUp } from 'lucide-react'
+import { MapPin, Mail, Phone, ArrowUp } from 'lucide-react'
 import { useLanguage } from '../../context/LanguageContext'
 
 export function Footer() {
@@ -67,7 +67,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link to="/stani-mentor-info" className="text-white/70 hover:text-accent transition-colors">
+                <Link to="/stani-mentor" className="text-white/70 hover:text-accent transition-colors">
                   {t('footerBecomeMentor')}
                 </Link>
               </li>
@@ -100,6 +100,11 @@ export function Footer() {
                   {t('footerContact')}
                 </Link>
               </li>
+              <li>
+                <Link to="/report" className="text-white/70 hover:text-accent transition-colors">
+                  {t('contactReportBtn')}
+                </Link>
+              </li>
               <li className="pt-2">
                 <a
                   href="mailto:info@peerup.mk"
@@ -107,6 +112,15 @@ export function Footer() {
                 >
                   <Mail className="w-4 h-4 text-accent" />
                   info@peerup.mk
+                </a>
+              </li>
+              <li>
+                <a
+                  href="tel:+38978278563"
+                  className="inline-flex items-center gap-2 text-sm text-accent hover:underline"
+                >
+                  <Phone className="w-4 h-4 text-accent" />
+                  +389 78 278 563
                 </a>
               </li>
             </ul>

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Award, Send, CheckCircle2, AlertCircle, ChevronDown } from 'lucide-react'
+import { ArrowLeft, Award, Send, CheckCircle2, AlertCircle, ChevronDown, Info } from 'lucide-react'
 import { Button } from '../components/ui/Button'
 import { supabase } from '../lib/supabase'
 import { useLanguage } from '../context/LanguageContext'
@@ -205,10 +205,6 @@ export function BecomeMentorPage() {
 
             {/* Page Title */}
             <div className="text-center mb-10">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-semibold mb-4 border border-primary/20">
-                <Award className="w-4 h-4" />
-                <span>{isMk ? 'Придружи се на тимот' : 'Join the team'}</span>
-              </div>
               <h1 className="text-3xl md:text-5xl font-extrabold text-dark mb-4">
                 {isMk ? (
                   <>Стани <span className="text-gradient">ментор</span>!</>
@@ -237,7 +233,7 @@ export function BecomeMentorPage() {
                   </h2>
                   <p className="text-muted-foreground max-w-md mx-auto text-base leading-relaxed">
                     {isMk
-                      ? 'Ти благодариме за интересот. Нашиот тим ќе ги разгледа Вашите информации и ќе Ве контактира во најкраток можен рок за следните чекори.'
+                      ? 'Ти благодариме за интересот. Нашиот тим ќе ги разгледа твоите информации и ќе Ве контактира во најкраток можен рок за следните чекори.'
                       : 'Thank you for your interest. Our team will review your details and contact you as soon as possible about the next steps.'}
                   </p>
                   <div className="pt-6 flex flex-col sm:flex-row gap-3 justify-center">
@@ -318,19 +314,29 @@ export function BecomeMentorPage() {
                     {/* Date of Birth & Phone */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="birthDate" className="block text-xs font-semibold text-dark">
-                          {isMk ? 'Датум на раѓање' : 'Date of birth'} <span className="text-red-500">*</span>
-                        </label>
+                        <div className="flex items-center gap-1.5">
+                          <label htmlFor="birthDate" className="block text-xs font-semibold text-dark">
+                            {isMk ? 'Датум на раѓање' : 'Date of birth'} <span className="text-red-500">*</span>
+                          </label>
+                          <div className="relative group inline-flex items-center">
+                            <Info className="w-3.5 h-3.5 text-muted-foreground hover:text-primary cursor-pointer transition-colors" />
+                            <div className="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-64 p-2.5 bg-slate-900 text-slate-100 text-xs rounded-xl shadow-xl border border-slate-700/50 z-30 text-center leading-relaxed pointer-events-none">
+                              {isMk
+                                ? 'Потребен ни е твојот датум на раѓање бидејќи мора да имаш најмалку 16 години за да можеш да потпишеш договор за менторство со нас.'
+                                : 'We need your date of birth because you must be at least 16 years old to sign a mentorship agreement with us.'}
+                              <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px border-4 border-transparent border-t-slate-900" />
+                            </div>
+                          </div>
+                        </div>
                         <input
                           id="birthDate"
                           name="birthDate"
-                          type="text"
+                          type="date"
                           required
-                          maxLength={10}
                           value={fields.birthDate}
                           onChange={(e) => setField('birthDate', e.target.value)}
-                          placeholder={isMk ? 'дд/мм/гг' : 'dd/mm/yy'}
-                          className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
+                          max={new Date().toISOString().split('T')[0]}
+                          className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all cursor-pointer"
                         />
                       </div>
                       <div className="space-y-1.5">
@@ -385,8 +391,8 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('education', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'пр. Студент на ФИНКИ, 2ра година / ПСУ Јахја Кемал'
-                            : 'e.g. FINKI student, 2nd year / Yahya Kemal High School'
+                            ? 'пр. Студент на ФИНКИ, 2ра година / СУГС „Орце Николов“'
+                            : 'e.g. FINKI student, 2nd year / SSHS “Orce Nikolov”'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all"
                       />
@@ -463,7 +469,7 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('achievements', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'Опишете ги Вашите академски достигнувања, учества на државни/меѓународни натпревари, олимпијади, сертификати или претходно искуство со предавање...'
+                            ? 'Опиши ги твоите академски достигнувања, учества на државни/меѓународни натпревари, олимпијади, сертификати или претходно искуство со предавање...'
                             : 'Describe your academic achievements, participation in national/international competitions, olympiads, certifications, or previous teaching experience...'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all resize-none"
@@ -484,7 +490,7 @@ export function BecomeMentorPage() {
                         onChange={(e) => setField('motivation', e.target.value)}
                         placeholder={
                           isMk
-                            ? 'Кажи ни повеќе за Вашата мотивација и Вашиот пристап кон учењето...'
+                            ? 'Кажи ни повеќе за твојата мотивација и твојот пристап кон учењето...'
                             : 'Tell us more about your motivation and your approach to learning...'
                         }
                         className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all resize-none"

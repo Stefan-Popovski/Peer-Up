@@ -1,20 +1,20 @@
 import { useState, useEffect } from 'react'
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 import { Button } from '../ui/Button'
 import LanguageToggle from '../LanguageToggle'
-import ThemeToggle from '../ThemeToggle'
+import ThemeToggle from '../Themetoggle'
 import { useLanguage } from '../../context/LanguageContext'
 import { useAuth } from '../../context/AuthContext'
+import LogoutButton from '../LogoutButton'
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const location = useLocation()
-  const navigate = useNavigate()
   const { t } = useLanguage()
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
 
   const navLinks = [
     { to: '/kako-raboti', labelKey: 'navHowItWorks' },
@@ -35,14 +35,16 @@ export function Navbar() {
     setMobileOpen(false)
   }, [location.pathname])
 
-  const handleSignOut = async () => {
-    try {
-      await signOut()
-      navigate('/')
-    } catch (err) {
-      console.error('Error signing out:', err)
+  useEffect(() => {
+    if (!mobileOpen) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setMobileOpen(false)
     }
-  }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileOpen])
 
   return (
     <nav
@@ -57,7 +59,7 @@ export function Navbar() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
+            className="flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
             aria-label="PeerUp"
           >
             <img
@@ -68,7 +70,7 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden md:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
@@ -88,18 +90,11 @@ export function Navbar() {
           </div>
 
           {/* Right Header Area */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <ThemeToggle />
             <LanguageToggle />
             {user ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleSignOut}
-                className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-5 cursor-pointer"
-              >
-                {t('signOut') || 'Sign out'}
-              </Button>
+              <LogoutButton className="font-semibold text-muted-foreground hover:text-foreground border border-border rounded-full px-5" />
             ) : (
               <Link to="/auth">
                 <Button
@@ -114,12 +109,13 @@ export function Navbar() {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
+          <div className="lg:hidden flex items-center">
             <button
               onClick={() => setMobileOpen(!mobileOpen)}
               className="p-2 text-foreground hover:text-primary rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              aria-label={t('openMenu')}
+              aria-label={mobileOpen ? t('closeMenu') : t('openMenu')}
               aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -129,12 +125,13 @@ export function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden bg-card border-b border-border animate-fade-in-up">
-          <div className="container mx-auto px-4 py-4 flex flex-col gap-3">
+        <div id="mobile-navigation" className="lg:hidden bg-card/95 backdrop-blur-lg border-b border-border shadow-lg animate-fade-in-up">
+          <div className="container mx-auto px-4 py-4 flex flex-col gap-2">
             {navLinks.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
+                onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
                     'py-2 px-3 rounded-lg text-base font-medium transition-colors',
@@ -149,20 +146,14 @@ export function Navbar() {
             ))}
 
             <div className="border-t border-border pt-3 mt-1 flex flex-col gap-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <ThemeToggle />
                 <LanguageToggle />
               </div>
               {user ? (
-                <Button
-                  variant="ghost"
-                  onClick={handleSignOut}
-                  className="w-full justify-center border border-border rounded-full cursor-pointer"
-                >
-                  {t('signOut') || 'Sign out'}
-                </Button>
+                <LogoutButton className="w-full justify-center border border-border rounded-full" />
               ) : (
-                <Link to="/auth" className="w-full">
+                <Link to="/auth" className="w-full" onClick={() => setMobileOpen(false)}>
                   <Button variant="ghost" className="w-full justify-center border border-border rounded-full">
                     {t('navSignIn')}
                   </Button>

@@ -1,9 +1,11 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { useEffect } from 'react'
+import { createBrowserRouter, Outlet, useLocation } from 'react-router-dom'
 
 import { PageShell } from '../components/layout/PageShell'
 
 import { HomePage } from '../pages/HomePage'
 import { HowItWorksPage } from '../pages/HowItWorksPage'
+import { PeerUpAdvantagesPage } from '../pages/PeerUpAdvantagesPage'
 import { SubjectsPage } from '../pages/SubjectsPage'
 import { PricingPage } from '../pages/PricingPage'
 import { MentorDirectoryPage } from '../pages/MentorDirectoryPage'
@@ -26,7 +28,31 @@ import AdminPanel from '../pages/AdminPanel'
 import ProtectedRoute from '../components/ProtectedRoute'
 import AdminRoute from '../components/Adminroute'
 
+function ScrollToTop() {
+  const { pathname, search, hash } = useLocation()
+
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    }
+  }, [pathname, search, hash])
+
+  return null
+}
+
+function AppLayout() {
+  return (
+    <>
+      <ScrollToTop />
+      <Outlet />
+    </>
+  )
+}
+
 export const router = createBrowserRouter([
+  {
+    element: <AppLayout />,
+    children: [
   // =========================================================
   // PUBLIC WEBSITE
   // =========================================================
@@ -40,6 +66,8 @@ export const router = createBrowserRouter([
       // Core Top Menu Pages
       { path: 'kako-raboti', element: <HowItWorksPage /> },
       { path: 'how-it-works', element: <HowItWorksPage /> },
+      { path: 'prednosti', element: <PeerUpAdvantagesPage /> },
+      { path: 'advantages', element: <PeerUpAdvantagesPage /> },
 
       { path: 'predmeti', element: <SubjectsPage /> },
       { path: 'subjects', element: <SubjectsPage /> },
@@ -128,5 +156,7 @@ export const router = createBrowserRouter([
   {
     path: '/become-mentor',
     element: <BecomeMentorPage />,
+  },
+    ],
   },
 ])

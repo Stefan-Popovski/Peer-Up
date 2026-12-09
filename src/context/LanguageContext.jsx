@@ -5,8 +5,8 @@ const LanguageContext = createContext(null)
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
-    if (typeof window === 'undefined') return 'en'
-    return localStorage.getItem('peerup-lang') || 'en'
+    if (typeof window === 'undefined') return 'mk'
+    return localStorage.getItem('peerup-lang') || 'mk'
   })
 
   useEffect(() => {
