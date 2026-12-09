@@ -57,14 +57,15 @@ export function MentorDirectoryPage() {
           if (!tsError && tsData && tsData.length > 0) {
             const mapped = tsData.map((ts) => ({
               id: ts.id,
+              teacherId: ts.teacher_id,
               name: ts.profiles?.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
               bio: ts.profiles?.bio || '',
               avatar: ts.profiles?.avatar_url || '',
               subjects: ts.subjects?.name ? [ts.subjects.name] : [],
               level: ts.level || 'Средно',
-              price: ts.hourly_rate || 10,
-              rating: 5.0,
-              reviews: 12,
+              price: ts.hourly_rate || null,
+              rating: null, // no reviews yet
+              reviews: 0,
               available: true,
             }))
             if (isMounted) setSupabaseMentors(mapped)
@@ -74,14 +75,15 @@ export function MentorDirectoryPage() {
             if (profData && profData.length > 0) {
               const mapped = profData.map((p) => ({
                 id: p.id,
+                teacherId: p.id,
                 name: p.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
                 bio: p.bio || '',
                 avatar: p.avatar_url || '',
                 subjects: p.subjects || [],
                 level: p.level || 'Средно',
-                price: p.hourly_rate || 10,
-                rating: 5.0,
-                reviews: 12,
+                price: p.hourly_rate || null,
+                rating: null, // no reviews yet
+                reviews: 0,
                 available: true,
               }))
               if (isMounted) setSupabaseMentors(mapped)
@@ -151,7 +153,7 @@ export function MentorDirectoryPage() {
         return true
       })
       .sort((a, b) => {
-        if (sortBy === 'rating') return b.rating - a.rating
+        if (sortBy === 'rating') return (b.rating || 0) - (a.rating || 0)
         if (sortBy === 'reviews') return b.reviews - a.reviews
         return 0
       })

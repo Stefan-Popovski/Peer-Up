@@ -5,3 +5,5 @@ dist/
 .DS_Store
 # Real SMTP password for cPanel - never commit
 cpanel/peerup-smtp-config.php
+cpanel/peerup-google-client.json
+*client_secret*.json

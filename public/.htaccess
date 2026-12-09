@@ -5,10 +5,14 @@ RewriteEngine On
 RewriteCond %{HTTPS} !=on
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-# Block direct access to the mail config
-<Files "mail-config.php">
+# Pass the login token ("Authorization" header) through to PHP (create-meet.php)
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Block direct access to config and helper files (only the endpoints are public)
+<FilesMatch "^(mail-config|mail-lib|google-lib|email-templates)\.php$">
   Require all denied
-</Files>
+</FilesMatch>
 
 # React Router: send every page URL (e.g. /contact, /admin) to index.html,
 # but leave real files and the /api folder alone.

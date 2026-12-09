@@ -1,32 +1,76 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import AdminLessons from '../components/admin/AdminLessons.jsx'
+import AdminUsers from '../components/admin/AdminUsers.jsx'
+import AdminApplications from '../components/admin/AdminApplications.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
 import ThemeToggle from '../components/Themetoggle.jsx'
 import LanguageToggle from '../components/Languagetoggle.jsx'
 import { Button } from '../components/ui/Button'
 import LogoutButton from '../components/LogoutButton'
-import { ShieldCheck, Check, X, UserPlus, AlertCircle, GraduationCap, Menu, X as CloseIcon } from 'lucide-react'
+import { ShieldCheck, Check, X, AlertCircle, Menu, X as CloseIcon, PenLine, ArrowRight, CalendarDays, FileText, Users } from 'lucide-react'
+import { subjectLabel } from '../lib/subjects'
+
+const FIELD_LABELS = {
+  full_name: 'Име и презиме',
+  bio: 'Што точно предава',
+  achievements: 'Награди и достигнувања',
+  education: 'Образование',
+  level: 'Ниво',
+  hourly_rate: 'Цена по час',
+}
+const LEVEL_MK = { Beginner: 'Почетник', Intermediate: 'Средно ниво', Advanced: 'Напредно' }
+function showValue(key, v) {
+  if (v === null || v === undefined || v === '') return '–'
+  if (key === 'level') return LEVEL_MK[v] || v
+  if (key === 'hourly_rate') return `${v} ден.`
+  return String(v)
+}
 
 export default function AdminPanel() {
   const { t } = useLanguage()
-  const [admins, setAdmins] = useState([])
   const [mentorApps, setMentorApps] = useState([])
-  const [approvedMentors, setApprovedMentors] = useState([])
-  const [newAdminEmail, setNewAdminEmail] = useState('')
-  const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Tabs: ?tab=lessons | applications | requests | team
+  const [params, setParams] = useSearchParams()
+  const tab = ['lessons', 'applications', 'requests', 'team'].includes(params.get('tab')) ? params.get('tab') : 'lessons'
+  const setTab = (t) => setParams(t === 'lessons' ? {} : { tab: t }, { replace: true })
+  // Mentor change requests (supabase/mentor-change-requests.sql).
+  const [changeRequests, setChangeRequests] = useState([])
+  const [notes, setNotes] = useState({})
+  const [decidingId, setDecidingId] = useState(null)
+  const [requestMsg, setRequestMsg] = useState(null)
+
+  const decideChange = async (r, approve) => {
+    setDecidingId(r.id)
+    setRequestMsg(null)
+    const { error } = await supabase.rpc('decide_mentor_request', {
+      p_id: r.id,
+      p_approve: approve,
+      p_note: notes[r.id] || null,
+    })
+    setDecidingId(null)
+    if (error) {
+      setRequestMsg({ type: 'error', text: error.message })
+    } else {
+      setRequestMsg({
+        type: 'ok',
+        text: approve
+          ? `Одобрено. Профилот на ${r.mentor_name || 'менторот'} е ажуриран и тој доби е-пошта.`
+          : `Одбиено. ${r.mentor_name || 'Менторот'} доби е-пошта.`,
+      })
+    }
+    load()
+  }
 
   const load = async () => {
-    const [{ data: applications }, { data: adminList }, { data: approvedList }] = await Promise.all([
-      supabase.from('mentor_applications').select('*').order('created_at', { ascending: false }),
-      supabase.from('admin_emails').select('email, added_at').order('added_at'),
-      supabase.from('approved_mentors').select('*'),
-    ])
+    const { data: applications } = await supabase
+      .from('mentor_applications').select('*').order('created_at', { ascending: false })
     setMentorApps(applications || [])
-    setAdmins(adminList || [])
-    setApprovedMentors(approvedList || [])
+    const { data: changes } = await supabase.rpc('admin_mentor_requests')
+    setChangeRequests(changes || [])
     setLoading(false)
   }
 
@@ -81,25 +125,6 @@ export default function AdminPanel() {
     }
   }
 
-  const removeApprovedMentor = async (email) => {
-    if (!confirm(`Are you sure you want to remove ${email} as an approved mentor? Their role will revert to student.`)) return
-
-    const cleanEmail = email.trim()
-
-    try {
-      const { error } = await supabase.rpc('remove_approved_mentor', {
-        target_email: cleanEmail
-      })
-
-      if (error) throw error
-
-      await load()
-    } catch (err) {
-      console.error('Error removing approved mentor:', err)
-      alert('Failed to remove mentor: ' + err.message)
-    }
-  }
-
   useEffect(() => {
     load()
   }, [])
@@ -114,29 +139,6 @@ export default function AdminPanel() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [mobileOpen])
-
-  const setStatus = async (session, status) => {
-    await supabase.from('sessions').update({ status }).eq('id', session.id)
-    if (status === 'denied' && session.availability_id) {
-      await supabase.from('availability').update({ is_booked: false }).eq('id', session.availability_id)
-    }
-    load()
-  }
-
-  const addAdmin = async (e) => {
-    e.preventDefault()
-    setMsg(null)
-    const email = newAdminEmail.trim().toLowerCase()
-    if (!email) return
-    const { error } = await supabase.from('admin_emails').insert({ email })
-    if (error) {
-      setMsg({ type: 'error', text: error.message })
-    } else {
-      setMsg({ type: 'ok', text: `${email} can now sign in as an admin.` })
-      setNewAdminEmail('')
-      load()
-    }
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -204,159 +206,151 @@ export default function AdminPanel() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+      {/* Tabs */}
+      <nav className="sticky top-[89px] z-40 bg-background/90 backdrop-blur-lg border-b border-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+          {[
+            { id: 'lessons', label: 'Часови', icon: CalendarDays },
+            { id: 'applications', label: 'Апликации', icon: FileText, count: mentorApps.filter((a) => a.status === 'pending').length },
+            { id: 'requests', label: 'Барања од ментори', icon: PenLine, count: changeRequests.length },
+            { id: 'team', label: 'Корисници', icon: Users },
+          ].map(({ id, label, icon: Icon, count }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              aria-current={tab === id ? 'page' : undefined}
+              className={`relative shrink-0 inline-flex items-center gap-2 px-4 py-3.5 text-sm font-semibold transition-colors ${
+                tab === id ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+              {count > 0 && (
+                <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-accent text-white text-[11px] font-bold inline-flex items-center justify-center">
+                  {count}
+                </span>
+              )}
+              {tab === id && <span className="absolute left-3 right-3 bottom-0 h-0.5 rounded-full bg-primary" />}
+            </button>
+          ))}
+        </div>
+      </nav>
 
-        {/* Mentor Applications Section */}
-        <section className="mb-12">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-dark mb-6">
-            {t('mentorApplications')}
-          </h1>
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8">
 
-          {loading ? (
-            <p className="text-sm text-muted-foreground">{t('loading')}</p>
-          ) : mentorApps.filter((a) => a.status === 'pending').length === 0 ? (
+        {tab === 'lessons' && <AdminLessons />}
+
+        {/* Mentor Applications */}
+        {tab === 'applications' && (
+          <AdminApplications apps={mentorApps} loading={loading} onDecide={decideApplication} onChanged={load} />
+        )}
+
+        {/* Mentor change requests */}
+        {tab === 'requests' && (
+        <section>
+          <h2 className="text-2xl md:text-3xl font-extrabold text-dark mb-1 flex items-center gap-2">
+            Барања од ментори
+            {changeRequests.length > 0 && (
+              <span className="px-2.5 py-0.5 rounded-full bg-accent/15 text-accent text-sm font-bold">{changeRequests.length}</span>
+            )}
+          </h2>
+          <p className="text-sm text-muted-foreground mb-5">
+            Промени на профил и предмет. Учениците ги гледаат дури откако ќе одобриш. Менторот добива е-пошта во секој случај.
+          </p>
+          {requestMsg && (
+            <div className={`p-3 mb-4 rounded-xl text-sm flex items-center gap-2 ${
+              requestMsg.type === 'error'
+                ? 'bg-red-500/10 text-red-500 border border-red-500/20'
+                : 'bg-primary/10 text-primary border border-primary/20'
+            }`}>
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{requestMsg.text}</span>
+            </div>
+          )}
+          {changeRequests.length === 0 ? (
             <div className="p-6 bg-card rounded-2xl border border-border text-sm text-muted-foreground">
-              {t('noPendingApplications')}
+              Нема барања на чекање.
             </div>
           ) : (
             <div className="space-y-4">
-              {mentorApps
-                .filter((a) => a.status === 'pending')
-                .map((a) => (
-                  <div key={a.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div className="min-w-0 space-y-1 break-words">
-                      <p className="text-sm font-bold text-dark">
-                        {a.full_name} — <span className="text-muted-foreground font-normal">{a.email}</span> — <span className="text-muted-foreground font-normal">{a.phone}</span>
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {new Date(a.created_at).toLocaleString()}
-                      </p>
-                      {a.education_detail && (
-                        <p className="text-xs text-dark/80 pt-1">
-                          <span className="font-semibold">Образование:</span> {a.education_detail}
-                        </p>
-                      )}
-                      {a.subject && (
-                        <p className="text-xs text-dark/80">
-                          <span className="font-semibold">Предмет:</span> {a.subject}
-                        </p>
-                      )}
-                      {a.weekly_availability && (
-                        <p className="text-xs text-dark/80">
-                          <span className="font-semibold">Достапност:</span> {a.weekly_availability}
-                        </p>
-                      )}
+              {changeRequests.map((r) => {
+                const busy = decidingId === r.id
+                const ch = r.changes || {}
+                const cur = r.current || {}
+                return (
+                  <div key={r.id} className="bg-card rounded-2xl p-5 border border-border shadow-soft">
+                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                      <PenLine className="w-4 h-4 text-primary" />
+                      <p className="text-sm font-bold text-dark">{r.mentor_name || 'Ментор'}</p>
+                      <span className="text-sm text-muted-foreground">— {r.mentor_email}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-semibold">
+                        {r.kind === 'subject' ? (ch.type === 'change' ? 'Промена на предмет' : 'Нов предмет') : 'Промена на профил'}
+                      </span>
+                      <span className="text-xs text-muted-foreground ml-auto">{new Date(r.created_at).toLocaleString()}</span>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
-                      <Button
-                        size="sm"
-                        variant="default"
-                        onClick={() => decideApplication(a, 'accepted')}
-                        className="gap-1.5 text-xs font-bold"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        {t('accept')}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => decideApplication(a, 'denied')}
-                        className="gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        {t('deny')}
-                      </Button>
+                    {r.kind === 'subject' ? (
+                      <div className="text-sm text-dark space-y-1">
+                        <p className="flex items-center gap-2 flex-wrap">
+                          <span className="text-muted-foreground line-through">{cur.subject ? subjectLabel(cur.subject) : '–'}</span>
+                          <ArrowRight className="w-4 h-4 text-muted-foreground" />
+                          <b>{subjectLabel(ch.subject)}</b>
+                          {ch.type !== 'change' && <span className="text-xs text-muted-foreground">(дополнително)</span>}
+                        </p>
+                        {ch.note && <p className="text-muted-foreground italic">„{ch.note}“</p>}
+                      </div>
+                    ) : (
+                      <div className="grid gap-3">
+                        {Object.keys(FIELD_LABELS).filter((k) => k in ch).map((k) => (
+                          <div key={k} className="rounded-xl border border-border overflow-hidden">
+                            <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground bg-background/50 border-b border-border">
+                              {FIELD_LABELS[k]}
+                            </p>
+                            <div className="grid sm:grid-cols-2 text-sm">
+                              <div className="px-3 py-2 text-muted-foreground whitespace-pre-line break-words sm:border-r border-border">
+                                <span className="block text-[10px] font-bold uppercase text-red-500/80 mb-0.5">Досега</span>
+                                {showValue(k, cur[k])}
+                              </div>
+                              <div className="px-3 py-2 text-dark whitespace-pre-line break-words bg-primary/5">
+                                <span className="block text-[10px] font-bold uppercase text-primary mb-0.5">Ново</span>
+                                {showValue(k, ch[k])}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex flex-col sm:flex-row gap-2 sm:items-center">
+                      <input
+                        value={notes[r.id] || ''}
+                        onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}
+                        maxLength={300}
+                        placeholder="Порака до менторот (незадолжително, на пр. причина за одбивање)"
+                        className="flex-1 rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none"
+                      />
+                      <div className="flex gap-2 shrink-0">
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => decideChange(r, false)} className="gap-1.5 text-xs font-semibold">
+                          <X className="w-3.5 h-3.5" />
+                          Одбиј
+                        </Button>
+                        <Button size="sm" disabled={busy} onClick={() => decideChange(r, true)} className="gap-1.5 text-xs font-bold">
+                          <Check className="w-3.5 h-3.5" />
+                          {busy ? '…' : 'Одобри'}
+                        </Button>
+                      </div>
                     </div>
                   </div>
-                ))}
+                )
+              })}
             </div>
           )}
         </section>
 
-        {/* Approved Mentors Management Section */}
-        <section className="mb-12">
-          <h2 className="text-2xl font-extrabold text-dark mb-4">
-            Approved Mentors
-          </h2>
+        )}
 
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-soft max-w-xl">
-            {approvedMentors.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No approved mentors found.</p>
-            ) : (
-              <ul className="space-y-3 text-sm">
-                {approvedMentors.map((m) => (
-                  <li key={m.email} className="flex items-center justify-between text-dark font-medium bg-background/50 p-2.5 rounded-xl border border-border">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4 text-primary" />
-                      <div>
-                        <span>{m.email}</span>
-                        {m.subject && <span className="block text-xs text-muted-foreground">Subject: {m.subject}</span>}
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => removeApprovedMentor(m.email)}
-                      className="h-7 w-7 p-0 text-red-500 hover:text-red-600 hover:bg-red-500/10 border-red-500/20 rounded-lg"
-                      title="Remove mentor"
-                    >
-                      <X className="w-4 h-4" />
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </section>
-
-        {/* Admins Management Section */}
-        <section>
-          <h2 className="text-2xl font-extrabold text-dark mb-4">
-            {t('admins')}
-          </h2>
-
-          <div className="bg-card rounded-2xl p-6 border border-border shadow-soft max-w-xl">
-            <ul className="space-y-2 mb-6 text-sm">
-              {admins.map((a) => (
-                <li key={a.email} className="flex items-center gap-2 text-dark font-medium">
-                  <ShieldCheck className="w-4 h-4 text-primary" />
-                  <span>{a.email}</span>
-                </li>
-              ))}
-            </ul>
-
-            <form onSubmit={addAdmin} className="flex flex-col sm:flex-row gap-2">
-              <input
-                type="email"
-                value={newAdminEmail}
-                onChange={(e) => setNewAdminEmail(e.target.value)}
-                placeholder="new-admin@example.com"
-                required
-                className="w-full rounded-xl border border-input bg-background px-4 py-2.5 text-sm text-dark placeholder:text-muted-foreground focus:border-accent focus:ring-1 focus:ring-accent outline-none transition-all flex-1"
-              />
-              <Button type="submit" variant="default" size="sm" className="w-full sm:w-auto gap-1.5 font-bold">
-                <UserPlus className="w-4 h-4" />
-                Add admin
-              </Button>
-            </form>
-
-            {msg && (
-              <div className={`p-3 mt-4 rounded-xl text-xs flex items-center gap-2 ${
-                msg.type === 'error'
-                  ? 'bg-red-500/10 text-red-500 border border-red-500/20'
-                  : 'bg-primary/10 text-primary border border-primary/20'
-              }`}>
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{msg.text}</span>
-              </div>
-            )}
-
-            <p className="text-xs text-muted-foreground mt-4">
-              {t('adminNote')}
-            </p>
-          </div>
-        </section>
+        {tab === 'team' && <AdminUsers onChanged={load} />}
 
       </main>
     </div>

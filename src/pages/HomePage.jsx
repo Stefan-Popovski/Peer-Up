@@ -170,14 +170,15 @@ export function HomePage() {
           if (approvedData.length > 0) {
             const mapped = approvedData.map((profile, index) => ({
               id: profile.id || index,
+              teacherId: profile.id || null,
               name: profile.full_name || (isMk ? 'Верификуван Ментор' : 'Verified Mentor'),
               bio: profile.bio || '',
               avatar: profile.avatar_url || '',
               subjects: profile.approved_subject ? [profile.approved_subject] : [],
               level: 'Secondary',
-              price: 10,
-              rating: 5.0,
-              reviews: 12,
+              price: null,
+              rating: null, // no reviews yet
+              reviews: 0,
               available: true,
             }))
             if (isMounted) setSupabaseMentors(mapped)

@@ -105,6 +105,12 @@ create policy peerup_approved_restrict_select on public.approved_mentors
 -- The website's public pages read mentors from here instead of `profiles`.
 -- The view runs with its owner's rights, so it can read profiles, but it only
 -- exposes these columns and only for mentors.
+-- (Columns also used by mentor-profile-reviews.sql; added here so either file
+-- can be run first.)
+alter table public.profiles add column if not exists achievements text;
+alter table public.profiles add column if not exists education text;
+alter table public.profiles add column if not exists mentor_since timestamptz;
+
 drop view if exists public.public_mentor_profiles;
 create view public.public_mentor_profiles
 with (security_invoker = false)
@@ -114,6 +120,9 @@ select
   p.full_name,
   p.avatar_url,
   p.bio,
+  p.achievements,
+  p.education,
+  coalesce(p.mentor_since, p.created_at) as mentor_since,
   am.subject as approved_subject
 from public.profiles p
 left join public.approved_mentors am on lower(am.email) = lower(p.email)

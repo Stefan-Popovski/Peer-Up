@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useLanguage } from '../context/LanguageContext.jsx'
 import { supabase } from '../lib/supabase'
@@ -10,7 +10,11 @@ import { Button } from '../components/ui/Button'
 import { ArrowLeft, AlertCircle } from 'lucide-react'
 
 export default function AuthPage() {
-  const [mode, setMode] = useState('signin')
+  const [searchParams] = useSearchParams()
+  const [mode, setMode] = useState(searchParams.get('mode') === 'signup' ? 'signup' : 'signin')
+  // Where to go after login (e.g. back to a mentor to book). Only paths on this site.
+  const nextParam = searchParams.get('next') || ''
+  const nextPath = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/'
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -42,7 +46,7 @@ export default function AuthPage() {
           .eq('id', user.id)
       }
     }
-    navigate('/')
+    navigate(nextPath)
   }
 
   // Sign-up flow: 1) email a 6-digit code (our PHP script), 2) user enters it,

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import LogoutButton from './LogoutButton'
 
 export default function DashboardHeader({ roleLabel, name }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   return (
     <header className="sticky top-0 z-50 bg-card/90 backdrop-blur-lg border-b border-border">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
@@ -15,7 +15,7 @@ export default function DashboardHeader({ roleLabel, name }) {
         </Link>
         <div className="flex items-center gap-3">
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20 text-xs font-semibold">
-            {name || 'You'} · {roleLabel}
+            {name || (language === 'en' ? 'You' : 'Ти')} · {roleLabel}
           </span>
           <ThemeToggle />
           <LanguageToggle />

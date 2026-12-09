@@ -128,15 +128,25 @@ export function BecomeMentorPage() {
     try {
       if (supabase) {
         // Supabase returns { error } instead of throwing, so check it explicitly.
-        const { error } = await supabase.from('mentor_applications').insert({
+        const application = {
           full_name: `${firstName} ${lastName}`,
           email: email,
           phone: phone,
           subject: finalSubjects.join(', '),
           weekly_availability: availability,
           education_detail: education,
+          // Shown on the mentor's profile once accepted (supabase/application-to-profile.sql).
+          achievements,
+          motivation,
+          birth_date: birthDate || null,
           status: 'pending',
-        })
+        }
+        let { error } = await supabase.from('mentor_applications').insert(application)
+        if (error && (error.code === 'PGRST204' || error.code === '42703')) {
+          // Database not updated yet: save without the new columns.
+          const { achievements: _a, motivation: _m, birth_date: _b, ...basic } = application
+          ;({ error } = await supabase.from('mentor_applications').insert(basic))
+        }
         if (error) throw error
         saved = true
       }
